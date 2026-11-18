@@ -413,7 +413,7 @@ const [deleteId, setDeleteId] = useState(null);
           <div className="max-h-[400px] overflow-y-auto">
             <table className="w-full text-sm">
 
-              <thead className="bg-light-blue sticky top-0 z-10 textgray">
+              <thead className="bg-[#F8F9FF] sticky top-0 z-10 text-sm ">
                 <tr>
                   <th className="px-3 py-2 text-left whitespace-nowrap">Source Invoice</th>
                   <th className="px-3 py-2 text-left whitespace-nowrap">Target Invoice</th>

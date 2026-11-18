@@ -627,7 +627,7 @@ if (lettersCount < 5) {
         rounded-card
         shadow-card
         p-5
-        min-h-[150px]
+        min-h-[120px]
         flex
         flex-col
         justify-between

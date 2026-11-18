@@ -986,7 +986,7 @@ const TenantRecurring = () => {
                   />
                   <input
                     type="text"
-                    placeholder="Search Properties..."
+                    placeholder="Search Tenants..."
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value);

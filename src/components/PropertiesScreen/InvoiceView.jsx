@@ -17,7 +17,13 @@ import { useNavigate } from "react-router-dom";
 import { usePermission } from "../../Utils/permissionHelper";
 
 
-const InvoiceView = ({ hostelData, refreshHostel, onSearch }) => {
+const InvoiceView = ({
+  hostelData,
+  refreshHostel,
+  onSearch,
+  selectedType = "All",
+  selectedStatus = "All"
+}) => {
     const navigate = useNavigate();
     const { getInvoicesByHostelId, deleteInvoice, updateAdvanceAmount } = useHostel();
     const defaultInvoices = hostelData?.invoices || [];
@@ -75,6 +81,34 @@ const InvoiceView = ({ hostelData, refreshHostel, onSearch }) => {
 
     }, []);
     const invoices = isMore ? invoiceData : defaultInvoices;
+
+    const filteredInvoices = invoices.filter((item) => {
+
+  // TYPE FILTER
+  const typeMatch =
+    selectedType === "All" ||
+    item?.invoiceType?.toLowerCase() === selectedType.toLowerCase();
+
+  // STATUS FILTER
+  let statusMatch = true;
+
+  if (selectedStatus === "Paid") {
+    statusMatch = item?.paymentStatus === "PAID";
+  } 
+  else if (selectedStatus === "Unpaid") {
+    statusMatch = item?.paymentStatus === "PENDING";
+  }
+  else if (selectedStatus === "Partial Paid") {
+    statusMatch = item?.paymentStatus === "PARTIAL_PAYMENT";
+  }
+  else if (selectedStatus === "Cancelled") {
+    statusMatch =
+      item?.isCancelled === true ||
+      item?.paymentStatus === "CANCELLED";
+  }
+
+  return typeMatch && statusMatch;
+});
     const handleSearch = () => {
         const value = search.trim();
 
@@ -350,8 +384,8 @@ const InvoiceView = ({ hostelData, refreshHostel, onSearch }) => {
 
                             {/* BODY */}
                             <tbody>
- {invoices?.length > 0 ? (
-    invoices.map((item) => (
+{filteredInvoices?.length > 0 ? (
+    filteredInvoices.map((item) => (
 
                                     <React.Fragment key={item.invoiceId}>
 

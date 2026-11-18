@@ -171,10 +171,10 @@ const Home = () => {
           GEOGRAPHIC GROWTH
         </p>
 
-        <div className="grid grid-cols-[2fr_0.72fr] gap-2.5 mb-5 items-start">
+        <div className="grid grid-cols-[2fr_0.72fr] gap-2.5 mb-5 items-stretch">
 
 
-          <div className="bg-white border border-[#D9DDE5] rounded-lg p-4">
+          <div className="bg-white border border-[#D9DDE5] rounded-lg p-4 h-full">
 
             <div className="flex items-start justify-between">
 

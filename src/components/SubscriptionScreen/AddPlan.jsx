@@ -73,8 +73,8 @@ const AddEditPlan = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFeature, setSelectedFeature] = useState(null);
   const [featureError, setFeatureError] = useState("");
- 
-const [isUnlimited, setIsUnlimited] = useState(false);
+
+  const [isUnlimited, setIsUnlimited] = useState(false);
   const buttonRef = useRef(false)
   const [featureForm, setFeatureForm] = useState({
     labelText: "",
@@ -120,14 +120,14 @@ const [isUnlimited, setIsUnlimited] = useState(false);
       // setLimit(editData.kycPerMonthLimit ?? "");
       const kycLimit = editData.kycPerMonthLimit;
 
-setIsUnlimited(kycLimit === -1);
+      setIsUnlimited(kycLimit === -1);
 
-setLimit(
-  kycLimit === -1
-    ? ""
-    : kycLimit ?? ""
-);
-      
+      setLimit(
+        kycLimit === -1
+          ? ""
+          : kycLimit ?? ""
+      );
+
 
 
       const addonData = editData.planFeatures.map(f => ({
@@ -543,11 +543,11 @@ setLimit(
       price: Number(price),
       discountPercentage: Number(discount),
       gstPercentage,
-     kycPerMonthLimit: isUnlimited
-  ? -1
-  : limit === ""
-    ? ""
-    : Number(limit),
+      kycPerMonthLimit: isUnlimited
+        ? -1
+        : limit === ""
+          ? ""
+          : Number(limit),
       shouldShow,
       canCustomize,
       planFeatures
@@ -596,15 +596,14 @@ setLimit(
         Number(duration) === Number(editData.duration) &&
         Number(discount) === Number(editData.discountPercentage) &&
         Number(gstPercentage) === Number(editData.gst) &&
-        // Number(limit) === Number(editData.kycPerMonthLimit) &&
         (isUnlimited ? -1 : limit === "" ? "" : Number(limit)) ===
-(
-  editData.kycPerMonthLimit === -1
-    ? -1
-    : editData.kycPerMonthLimit === "" || editData.kycPerMonthLimit == null
-      ? ""
-      : Number(editData.kycPerMonthLimit)
-) &&
+        (
+          editData.kycPerMonthLimit === -1
+            ? -1
+            : editData.kycPerMonthLimit === "" || editData.kycPerMonthLimit == null
+              ? ""
+              : Number(editData.kycPerMonthLimit)
+        ) &&
         shouldShow === editData.shouldShow &&
         canCustomize === editData.canCustomize &&
         oldFeatures === newFeatures;
@@ -1223,7 +1222,7 @@ setLimit(
       />
       <div className="bg-[#F8FAFC] min-h-screen px-6 py-6">
 
-        {/* TITLE */}
+
         <h1 className="text-xl font-semibold mb-1 text-left">
           {editData ? "Edit Subscription Plan" : "Add Subscription Plan"}
         </h1>
@@ -1233,10 +1232,10 @@ setLimit(
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-          {/* LEFT SIDE */}
+
           <div className="space-y-6">
 
-            {/* PLAN INFO */}
+
             <div className="bg-white-common p-5 rounded-xl border border-gray-300">
               <div className="flex items-center gap-2 mb-4">
                 <img src={PlanImg} alt="plan" className="w-4 h-4" />
@@ -1246,7 +1245,7 @@ setLimit(
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                {/* PLAN NAME */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-black-500 text-left">Plan Name <span className="text-red-600">*</span></label>
                   <input
@@ -1264,7 +1263,7 @@ setLimit(
                   )}
                 </div>
 
-                {/* PLAN CODE */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-black-500 text-left">Plan Code</label>
                   <input
@@ -1282,7 +1281,7 @@ setLimit(
                   )} */}
                 </div>
 
-                {/* PLAN TYPE */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-gray-600 text-left">
                     Plan Type <span className="text-red-600">*</span>
@@ -1304,7 +1303,7 @@ setLimit(
                 </div>
 
 
-                {/* PRICE */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-black-500 text-left">
                     Price (Monthly) <span className="text-red-600">*</span>
@@ -1328,13 +1327,13 @@ setLimit(
                     className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
 
-                  {/* ✅ MOVE HERE */}
+
                   {priceError && (
                     <ErrorMessage message={priceError} type="error" />
                   )}
                 </div>
 
-                {/* DURATION */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-black-500 text-left">
                     Duration (Days) <span className="text-red-600">*</span>
@@ -1346,7 +1345,7 @@ setLimit(
                     onChange={(e) => {
                       const value = e.target.value;
 
-                      // ✅ allow empty (backspace work)
+
                       if (value === "") {
                         setDuration("");
                         setDurationError("");
@@ -1354,7 +1353,7 @@ setLimit(
                         return;
                       }
 
-                      // ✅ validate only if value exists
+
                       if (Number(value) <= 0) {
                         setDurationError("Duration should be higher than 0");
                       } else {
@@ -1373,7 +1372,7 @@ setLimit(
                   )}
                 </div>
 
-                {/* DISCOUNT */}
+
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-black-500 text-left">Discount (%) <span className="text-red-600">*</span></label>
                   <input
@@ -1394,45 +1393,45 @@ setLimit(
                     className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-            <div className="flex flex-col gap-1">
-  <label className="text-xs font-medium text-black-500 text-left">
-    KYC Month Limit
-  </label>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-black-500 text-left">
+                    KYC Month Limit
+                  </label>
 
- {!isUnlimited && (
-  <input
-    type="text"
-    value={limit}
-    onChange={(e) => {
-      const value = e.target.value.replace(/[^0-9]/g, "");
-      setLimit(value);
-    }}
-    placeholder="Enter Limit"
-    className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-  />
-)}
+                  {!isUnlimited && (
+                    <input
+                      type="text"
+                      value={limit}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, "");
+                        setLimit(value);
+                      }}
+                      placeholder="Enter Limit"
+                      className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  )}
 
- <label className="flex items-center gap-2 mt-1 cursor-pointer">
-  <input
-    type="checkbox"
-    checked={isUnlimited}
-    onChange={(e) => {
-      const checked = e.target.checked;
+                  <label className="flex items-center gap-2 mt-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isUnlimited}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
 
-      setIsUnlimited(checked);
+                        setIsUnlimited(checked);
 
-      if (checked) {
-        setLimit("");
-      }
-    }}
-    className="w-4 h-4 cursor-pointer"
-  />
+                        if (checked) {
+                          setLimit("");
+                        }
+                      }}
+                      className="w-4 h-4 cursor-pointer"
+                    />
 
-  <span className="text-xs text-gray-600">
-    Unlimited
-  </span>
-</label>
-</div>
+                    <span className="text-xs text-gray-600">
+                      Unlimited
+                    </span>
+                  </label>
+                </div>
 
                 {editData && (
                   <div className="flex flex-col gap-1">
@@ -1454,10 +1453,10 @@ setLimit(
                 )}
               </div>
 
-              {/* SWITCHES */}
+
               <div className="flex flex-col sm:flex-row gap-4 mt-4">
 
-                {/* SHOW PLAN */}
+
                 <div className="flex items-center justify-between sm:justify-start gap-3  px-4 py-2  w-full sm:w-auto">
                   <span className="text-sm text-gray-600">Show Plan</span>
                   <input
@@ -1530,8 +1529,8 @@ setLimit(
                       onClick={() => toggleFeature(f.featureName)}
                       disabled={shouldDisable}
                       className={`w-12 h-5 flex items-center rounded-full p-1 transition ${isEnabled
-                          ? "bg-blue-600"
-                          : "bg-gray-300"
+                        ? "bg-blue-600"
+                        : "bg-gray-300"
                         } ${shouldDisable
                           ? "cursor-not-allowed opacity-70"
                           : "cursor-pointer"
@@ -1558,7 +1557,7 @@ setLimit(
   ${addons.length === 0 ? "h-auto" : "h-[330px]"}`}
             >
 
-              {/* TITLE */}
+
               <h2 className="font-medium text-center mb-4">
                 Add-on Features
               </h2>
@@ -1605,13 +1604,7 @@ setLimit(
 
                   </div>
 
-                  {/* ADD BUTTON */}
-                  {/* <button
-                    onClick={addAddon}
-                    className="w-full border border-dashed border-gray-300 py-2.5 rounded-lg text-sm mt-3 hover:bg-gray-50"
-                  >
-                    + Add Add-on Feature
-                  </button> */}
+
                 </>
               )}
 
@@ -1647,32 +1640,22 @@ setLimit(
                     : "Create"}
               </button>
             </div>
-            {/* LIVE PREVIEW */}
-            {/* <div className="bg-white p-5 rounded-xl border border-gray-300">
-              <p className="text-xs text-gray-400 mb-2">LIVE PREVIEW</p>
 
-              <div className="bg-blue-600 text-white p-4 rounded-xl shadow">
-                <p className="text-xs">Total Plan Value</p>
-                <h2 className="text-xl font-bold">
-                  ₹{totalPrice} /month
-                </h2>
-              </div>
-            </div> */}
 
           </div>
         </div>
 
-        {/* ACTIONS */}
+
 
 
       </div>
       {showRemoveModal && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center">
 
-          {/* Overlay */}
+
           <div className="absolute inset-0 bg-black/40"></div>
 
-          {/* Modal */}
+
           <div className="relative bg-white-common rounded-xl shadow-lg w-[320px] p-5 z-10">
 
             <h3 className="text-base font-semibold text-gray-800 mb-2">
@@ -1685,7 +1668,7 @@ setLimit(
 
             <div className="flex justify-end gap-3">
 
-              {/* Cancel */}
+
               <button
                 onClick={() => {
                   setShowRemoveModal(false);
@@ -1696,7 +1679,7 @@ setLimit(
                 Cancel
               </button>
 
-              {/* OK */}
+
               <button
                 onClick={handleConfirmRemoveAddon}
                 className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700"

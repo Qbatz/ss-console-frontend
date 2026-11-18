@@ -159,13 +159,53 @@ const updateBedCurrentStatus = async (bedId, payload) => {
     setLoading(false);
   }
 };
+const getBedDetails = async (
+  bedId,
+  dateFilter = "THIS_MONTH",
+  startDate = "",
+  endDate = ""
+) => {
+  try {
+    setLoading(true);
+    setAccessError("");
+
+    const res = await axiosInstance.get(`/v2/beds/${bedId}`, {
+      params: {
+        dateFilter,
+        ...(startDate && { startDate }),
+        ...(endDate && { endDate }),
+      },
+    });
+
+    if (res.status === 200) {
+      return {
+        success: true,
+        data: res.data,
+      };
+    }
+
+    return { success: false };
+
+  } catch (error) {
+    const msg = getErrorMessage(error);
+    setAccessError(msg);
+
+    return {
+      success: false,
+      message: msg,
+    };
+
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <DashboardContext.Provider
       value={{
         dashboardData,
         loading,
         accessError,
-        getDashboard,getHostelBedInfo,updateBedCurrentStatus
+        getDashboard,getHostelBedInfo,updateBedCurrentStatus,getBedDetails
       }}
     >
       {children}

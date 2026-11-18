@@ -1526,7 +1526,7 @@ const followUpStatusOptions =
                     <div
                       className="
     relative
-    w-[240px]
+    w-[150px]
     shrink-0
   "
                       ref={agentDropdownRef}
@@ -1828,12 +1828,12 @@ const followUpStatusOptions =
 
                         <tr>
 
-                          {/* Sticky ID */}
+                         
                           <th className="table-sticky-head px-4 py-3 w-[80px]">
                             ID
                           </th>
 
-                          {/* Sticky Name */}
+                         
                           <th className="px-4 py-3 sticky left-[80px] bg-[#F8F9FF] z-80 w-[180px] min-w-[180px]">
                             Name
                           </th>
@@ -1876,9 +1876,7 @@ const followUpStatusOptions =
                           </th>
 
 
-                          {/* <th className="px-4 py-3 w-[120px] text-center">
-                          Actions
-                        </th> */}
+                          
                           <th
                             className="
     px-4 py-3

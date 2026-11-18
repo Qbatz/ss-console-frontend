@@ -2388,6 +2388,37 @@ const getHostelGraph = async (onboardedDateFilter = "MONTH") => {
     };
   }
 };
+const getTenantActivities = async (
+  customerId,
+  page = 1,
+  size = 10
+) => {
+  try {
+    const res = await axiosInstance.get(
+      `/v2/tenants/activities/${customerId}`,
+      {
+        params: {
+          page,
+          size,
+        },
+      }
+    );
+
+    if (res.status === 200) {
+      return {
+        success: true,
+        data: res.data,
+      };
+    }
+
+    return { success: false };
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(error),
+    };
+  }
+};
 // const getHostelFollowUp = async (hostelId) => {
 //   try {
 //     setLoading(true);
@@ -2432,7 +2463,7 @@ const getHostelGraph = async (onboardedDateFilter = "MONTH") => {
         generateOrderHistory,sharePaymentLink,getTenantDeductions,updateTenantDeductions,getInvoiceReceipt,updateInvoiceBalance,
         getTenantById,updateAdvanceAmount, createHostelNote,getHostelNotes,getTenantSettlement,generateTenantSettlement,updateJoiningDate,
         verifyTenantMobile,getJoiningDateImpact,deleteReceiptUrl,deleteInvoiceUrl,getTableColumnFilterOptions,updateTableColumnFilterOption,recalculateTenant,
-        getHostelFollowUpStatus,updateRecurringConfig,updateHostelFollowUpStatus,getHostelFollowUp,getHostelGraph
+        getHostelFollowUpStatus,updateRecurringConfig,updateHostelFollowUpStatus,getHostelFollowUp,getHostelGraph,getTenantActivities
       }}
     >
       {children}
