@@ -40,6 +40,7 @@ const StayInfoScreen = () => {
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
     const [customerDetails, setCustomerDetails] = useState({})
+    const [selectedStatus, setSelectedStatus] = useState("");
 
 
     const [bedInfoDetails, setBedInfoDetails] = useState(null);
@@ -222,71 +223,72 @@ const StayInfoScreen = () => {
         setCustomerDetails({});
         setBedInfoDetails(null);
     };
-    const handleConfirmBedStatus = async () => {
-        if (!selectedBed?.bedId) return;
+   const handleConfirmBedStatus = async () => {
+    if (!selectedBed?.bedId || !selectedStatus) return;
 
-        try {
-            setUpdatingBed(true);
+    try {
+        setUpdatingBed(true);
 
-            const payload = {
-                status: "OCCUPIED",
-            };
+        const payload = {
+            status: selectedStatus,
+        };
 
-            const res = await updateBedCurrentStatus(
-                selectedBed.bedId,
-                payload
-            );
+        const res = await updateBedCurrentStatus(
+            selectedBed.bedId,
+            payload
+        );
 
-            if (res?.success) {
+        if (res?.success) {
+            setShowBedConfirm(false);
 
+            // Update selected bed status in drawer
+            setSelectedBed((prev) => ({
+                ...prev,
+                currentStatus: selectedStatus,
+            }));
 
-                setShowBedConfirm(false);
-                setSelectedBed(null);
+            // Refresh bed list
+            await fetchBeds(page, pageSize, search);
 
-                await fetchBeds(page, pageSize, search);
-                setModalType("success");
-                setMessage(res?.data);
-                setShowSuccess(true);
+            // Refresh bed details
+            await fetchBedDetails(selectedBed.bedId, bedDateFilter);
 
-                setTimeout(() => {
-                    setShowSuccess(false);
-
-
-                }, 800);
-
-            } else {
-                setModalType("error");
-                setMessage(res?.message);
-                setShowSuccess(true);
-
-                setTimeout(() => {
-                    setShowSuccess(false);
-
-
-                }, 800);
-            }
-
-        } catch (error) {
-            console.log("Bed status update error:", error);
-
-            const message =
-                error?.response?.status === 500
-                    ? "Internal Server Error"
-                    : error?.response?.data?.message ||
-                    error?.message ||
-                    "Something went wrong";
-
-            setModalType("error");
-            setMessage(message);
+            setModalType("success");
+            setMessage(res?.data || "Bed status updated successfully");
             setShowSuccess(true);
 
-            setTimeout(() => {
+               setTimeout(() => {
+                    setShowSuccess(false);
+
+
+                }, 800);
+        } else {
+            setModalType("error");
+            setMessage(res?.message || "Unable to update bed status");
+            setShowSuccess(true);
+               setTimeout(() => {
+                    setShowSuccess(false);
+
+
+                }, 800);
+        }
+    } catch (error) {
+        console.log("Bed status update error:", error);
+
+        setModalType("error");
+        setMessage(
+            error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong"
+        );
+        setShowSuccess(true);
+         setTimeout(() => {
                 setShowSuccess(false);
             }, 800);
-        } finally {
-            setUpdatingBed(false);
-        }
-    };
+    } finally {
+        setUpdatingBed(false);
+    }
+};
 
     return (
         <DashboardLayout>
@@ -1188,7 +1190,17 @@ const StayInfoScreen = () => {
                                             Bed Status
                                         </h2>
 
-                                        <button className="text-gray-400">✎</button>
+                                       <button
+    type="button"
+    onClick={() => {
+        setSelectedStatus(selectedBed?.currentStatus || "VACANT");
+        setShowBedDetails(false);
+        setShowBedConfirm(true);
+    }}
+    className="text-gray-400 hover:text-blue-600 cursor-pointer"
+>
+    ✎
+</button>
                                     </div>
 
                                     <p className="text-[11px] text-blue-600 mt-1">
