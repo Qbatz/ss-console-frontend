@@ -9,6 +9,7 @@ import Toast from "../SuccessModal/ToastDesign";
 import Message from "../../assets/message-2.png";
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
+import Edit from "../../assets/pencil.png";
 
 const StayInfoScreen = () => {
     const { getHostelBedInfo, updateBedCurrentStatus, getBedDetails } = useDashboard();
@@ -1199,7 +1200,7 @@ const StayInfoScreen = () => {
     }}
     className="text-gray-400 hover:text-blue-600 cursor-pointer"
 >
-    ✎
+    <img src={Edit} alt="Edit" className="w-4 h-4"/>
 </button>
                                     </div>
 
