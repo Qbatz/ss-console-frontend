@@ -793,15 +793,15 @@ const StayInfoScreen = () => {
                                     label="Occupied"
                                 />
 
-                                <StatusLegend
+                                {/* <StatusLegend
                                     color="bg-[#315CEC]"
                                     label="Reserved"
-                                />
+                                /> */}
 
-                                <StatusLegend
+                                {/* <StatusLegend
                                     color="bg-[#F59E0B]"
                                     label="Overdue"
-                                />
+                                /> */}
 
                                 <StatusLegend
                                     color="bg-[#EF4444]"
