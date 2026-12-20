@@ -12,6 +12,7 @@ import ViewImg from "../../assets/View.png";
 import ProductSupport from "./ProductSupport";
 import StaffScreen from "./StaffScreen";
 import InvoicesRedemption from "./InvoicesRedemption";
+import AmountMismatch from "./InvoiceMismatchAmount";
 import PropertyActive from "./ActiveScreen";
 import swap from "../../assets/arrowswap.png";
 import Star from "../../assets/star.png"
@@ -2665,6 +2666,7 @@ const PropertyOverview = () => {
                 "staffs",
                 "Invoice",
                 "Invoice Redemption",
+                "Mismatch Invoice Amount",
                 "activity",
                 "Amenities",
                 "Configuration"
@@ -3592,6 +3594,13 @@ const PropertyOverview = () => {
                 selectedStatus={selectedStatus}
               />
             )
+          )}
+
+           {activeTab === "Mismatch Invoice Amount" && (
+            <AmountMismatch
+              hostelData={hostelData}
+              refreshHostel={fetchData}
+            />
           )}
 
           {activeTab === "Invoice Redemption" && (

@@ -1309,19 +1309,9 @@ const handleApproveKYC = async (customerId) => {
                                   Invoice Receipt
                                 </button>
                               )}
+                              
 
-                              {/* <button
-                                className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 cursor-pointer"
-                                onClick={() => {
-                                  setSelectedInvoice(item);
-                                  setShowDeleteModal(true);
-                                  setDeletePhone("");
-                                  setAmountError("");
-                                  setOpenInvoiceMenu(null);
-                                }}
-                              >
-                                Delete
-                              </button> */}
+                             
                               <button
                                 disabled={!canDeleteInvoice}
                                 onClick={() => {

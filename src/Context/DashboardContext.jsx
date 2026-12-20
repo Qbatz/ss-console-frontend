@@ -199,13 +199,137 @@ const getBedDetails = async (
     setLoading(false);
   }
 };
+const initializeInvoiceAmount = async (hostelId, invoiceId) => {
+  try {
+    setLoading(true);
+    setAccessError("");
+
+    const res = await axiosInstance.get(
+      `/v2/invoice/amount/initialize/${hostelId}/${invoiceId}`
+    );
+
+    if (res.status === 200) {
+      return {
+        success: true,
+        data: res.data,
+      };
+    }
+
+    return {
+      success: false,
+      message: "Unable to initialize invoice",
+    };
+
+  } catch (error) {
+    const msg = getErrorMessage(error);
+
+    setAccessError(msg);
+    console.log("Initialize Invoice Error 👉", msg);
+
+    return {
+      success: false,
+      message: msg,
+    };
+
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+const updateInvoiceAmount = async (hostelId, invoiceId, payload) => {
+  try {
+    setLoading(true);
+    setAccessError("");
+
+    const res = await axiosInstance.put(
+      `/v2/invoice/amount/${hostelId}/${invoiceId}`,
+      payload
+    );
+
+    if (res.status === 200 || res.status === 201) {
+      return {
+        success: true,
+        data: res.data,
+        message: res.data?.message || "Invoice updated successfully",
+      };
+    }
+
+    return {
+      success: false,
+      message: "Unable to update invoice",
+    };
+  } catch (error) {
+    const msg = getErrorMessage(error);
+
+    console.log("Update Invoice Error:", msg);
+
+    return {
+      success: false,
+      message: msg,
+    };
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+const getAmountMismatch = async (
+  hostelId,
+  page = 1,
+  size = 20,
+  search = ""
+) => {
+  try {
+    setLoading(true);
+    setAccessError("");
+
+    const res = await axiosInstance.get(
+      `/v2/invoice/amount/mismatch/${hostelId}`,
+      {
+        params: {
+          page,
+          size,
+          search,
+        },
+      }
+    );
+
+    if (res.status === 200) {
+      return {
+        success: true,
+        data: res.data,
+      };
+    }
+
+    return {
+      success: false,
+      data: null,
+    };
+  } catch (error) {
+    const msg = getErrorMessage(error);
+
+    setAccessError(msg);
+    console.log("Amount Mismatch Error 👉", msg);
+
+    return {
+      success: false,
+      message: msg,
+      data: null,
+    };
+  } finally {
+    setLoading(false);
+  }
+};
+
   return (
     <DashboardContext.Provider
       value={{
         dashboardData,
         loading,
         accessError,
-        getDashboard,getHostelBedInfo,updateBedCurrentStatus,getBedDetails
+        getDashboard,getHostelBedInfo,updateBedCurrentStatus,getBedDetails,initializeInvoiceAmount,
+        updateInvoiceAmount,getAmountMismatch
       }}
     >
       {children}

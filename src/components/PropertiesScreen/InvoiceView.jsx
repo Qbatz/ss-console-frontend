@@ -632,7 +632,20 @@ const InvoiceView = ({
                                                             Delete
                                                         </button>
 
-
+{/* <button
+  onClick={() => {
+    navigate(`/update-invoice/${hostelData?.hostelId}/${item.invoiceId}`, {
+      state: {
+        hostelData,
+        invoiceData: item,
+      },
+    });
+    setOpenMenu(null);
+  }}
+  className="w-full text-left px-3 py-2 text-sm whitespace-nowrap hover:bg-gray-100"
+>
+  Update Invoice
+</button> */}
 
                                                       
                                                         {item?.canUpdateAmount === true && (
