@@ -15,7 +15,7 @@ const AmountMismatch = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
 
   const [openActionId, setOpenActionId] = useState(null);
   const [menuPosition, setMenuPosition] = useState({
@@ -284,9 +284,10 @@ const AmountMismatch = () => {
         )}
 
       {/* Pagination Design */}
+      {!loading && totalItems > 50 && totalPages > 1 && (
       <div className="flex flex-wrap justify-between items-center gap-4 mt-5 px-2">
 
-        {/* Total Record Count */}
+        
         <div className="text-base text-gray-700">
           Total Record Count :{" "}
           <span className="text-blue-600 font-medium">
@@ -341,6 +342,7 @@ const AmountMismatch = () => {
 
         </div>
       </div>
+      )}
 
     </div>
   );
