@@ -51,6 +51,7 @@ import { DataArchiveProvider } from "../Context/DataArchiveContext";
 import { ServiceTokenProvider } from "../Context/ServiceTokenContext";
 import RevenueInsights from "../components/TransactionList/RevenueInsights ";
 import OnboardingInsights from "../components/PropertiesScreen/OnboardingInsights";
+import UpdateInvoice from "../components/PropertiesScreen/UpdateInvoice";
 
 
 
@@ -154,6 +155,10 @@ const PrivateRoutesScreen = () => {
 <Route
   path="/onboarding-insights"
   element={<OnboardingInsights />}
+/>
+<Route
+  path="/update-invoice/:hostelId/:invoiceId"
+  element={<UpdateInvoice />}
 />
                     </Routes>
                     </ServiceTokenProvider>

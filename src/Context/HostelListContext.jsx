@@ -46,7 +46,8 @@ export const HostelProvider = ({ children }) => {
   endDate = "",
   subActive = "",
   agentId = "",
-  filterOption = "TOTAL_PROPERTIES"
+  filterOption = "TOTAL_PROPERTIES",
+  followUpStatus = ""
 ) => {
 
   try {
@@ -74,6 +75,7 @@ export const HostelProvider = ({ children }) => {
           ...(subActive !== "" && {
             subActive,
           }),
+           ...(followUpStatus !== "" && { followUpStatus }),
 
         },
       }
@@ -156,16 +158,49 @@ export const HostelProvider = ({ children }) => {
 //   }
 // };
 // GET /v2/hostels/{hostelId}
-const getHostelById = async (hostelId) => {
+// const getHostelById = async (hostelId) => {
+//   try {
+//     setLoading(true);
+//     setErrorMsg("");
+
+//     const res = await axiosInstance.get(`/v2/hostels/${hostelId}`, {
+//       params: {
+//         hostelId: hostelId   
+//       }
+//     });
+
+//     if (res.status === 200) {
+//       return { success: true, data: res.data };
+//     }
+
+//     return { success: false };
+
+//   } catch (error) {
+//     const msg = getErrorMessage(error);
+//     setErrorMsg(msg);
+//     return { success: false, message: msg };
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+const getHostelById = async (
+  hostelId,
+  tenantName = "",
+  invoiceNumber = ""
+) => {
   try {
     setLoading(true);
     setErrorMsg("");
 
-    const res = await axiosInstance.get(`/v2/hostels/${hostelId}`, {
-      params: {
-        hostelId: hostelId   
+    const res = await axiosInstance.get(
+      `/v2/hostels/${hostelId}`,
+      {
+        params: {
+          tenantName: tenantName.trim(),
+          invoiceNumber: invoiceNumber.trim(),
+        },
       }
-    });
+    );
 
     if (res.status === 200) {
       return { success: true, data: res.data };
@@ -1262,38 +1297,87 @@ const resetUserPin = async (userId) => {
 const getInvoicesByHostelId = async (
   hostelId,
   page = 0,
-  size = 10
+  size = 10,
+  search = ""
 ) => {
-
   try {
+    const response = await api.get(`/v2/invoice/${hostelId}`, {
+      params: {
+        page,
+        size,
+        invoiceNumber: search.trim(),
+      },
+    });
 
-    const response = await api.get(
-      `/v2/invoice/${hostelId}`,
-      {
-        params: {
-          page,
-          size,
-        },
-      }
-    );
-  console.log("response.data",response.data)
     return response.data;
-  
-
   } catch (error) {
-
-    console.log("getInvoicesByHostelId error", error);
-
+    console.log("Invoice API Error:", error);
     return {
       success: false,
-      message:
-        error?.response?.data?.message ||
-        "Something went wrong",
+      message: error?.response?.data?.message || "Something went wrong",
     };
-
   }
-
 };
+
+// const getInvoicesByHostelId = async (
+//   hostelId,
+//   page = 0,
+//   size = 10,
+//   search = ""
+// ) => {
+//   try {
+//     const response = await api.get(
+//       `/v2/invoice/${hostelId}`,
+//       {
+//         params: {
+//           page,
+//           size,
+//           invoiceNumber: search.trim(),
+//         },
+//       }
+//     );
+
+//     console.log("Invoice API:", response.data);
+//     return response.data;
+
+//   } catch (error) {
+//     console.log("Invoice API Error:", error);
+//     return {
+//       success: false,
+//       message: error?.response?.data?.message || "Something went wrong",
+//     };
+//   }
+// };
+// const getInvoicesByHostelId = async (
+//   hostelId,
+//   page = 0,
+//   size = 10,
+//   search = ""
+// ) => {
+//   try {
+//     const response = await api.get(
+//       `/v2/invoice/${hostelId}`,
+//       {
+//         params: {
+//           page,
+//           size,
+//           search: search.trim(),
+//         },
+//       }
+//     );
+
+//     console.log("Invoice API:", response.data);
+//     return response.data;
+
+//   } catch (error) {
+//     console.log("Invoice API Error:", error);
+
+//     return {
+//       success: false,
+//       message: error?.response?.data?.message || "Something went wrong",
+//     };
+//   }
+// };
 const deleteInvoice = async (payload) => {
   try {
 
@@ -2304,6 +2388,37 @@ const getHostelGraph = async (onboardedDateFilter = "MONTH") => {
     };
   }
 };
+const getTenantActivities = async (
+  customerId,
+  page = 1,
+  size = 10
+) => {
+  try {
+    const res = await axiosInstance.get(
+      `/v2/tenants/activities/${customerId}`,
+      {
+        params: {
+          page,
+          size,
+        },
+      }
+    );
+
+    if (res.status === 200) {
+      return {
+        success: true,
+        data: res.data,
+      };
+    }
+
+    return { success: false };
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(error),
+    };
+  }
+};
 // const getHostelFollowUp = async (hostelId) => {
 //   try {
 //     setLoading(true);
@@ -2348,7 +2463,7 @@ const getHostelGraph = async (onboardedDateFilter = "MONTH") => {
         generateOrderHistory,sharePaymentLink,getTenantDeductions,updateTenantDeductions,getInvoiceReceipt,updateInvoiceBalance,
         getTenantById,updateAdvanceAmount, createHostelNote,getHostelNotes,getTenantSettlement,generateTenantSettlement,updateJoiningDate,
         verifyTenantMobile,getJoiningDateImpact,deleteReceiptUrl,deleteInvoiceUrl,getTableColumnFilterOptions,updateTableColumnFilterOption,recalculateTenant,
-        getHostelFollowUpStatus,updateRecurringConfig,updateHostelFollowUpStatus,getHostelFollowUp,getHostelGraph
+        getHostelFollowUpStatus,updateRecurringConfig,updateHostelFollowUpStatus,getHostelFollowUp,getHostelGraph,getTenantActivities
       }}
     >
       {children}

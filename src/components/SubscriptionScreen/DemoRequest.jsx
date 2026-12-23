@@ -157,7 +157,7 @@ const DemoRequests = () => {
         <div className="flex justify-end mb-3">
           <div className="relative w-64">
 
-            {/* Icon */}
+           
             <img
               src={Search}
               alt="search"

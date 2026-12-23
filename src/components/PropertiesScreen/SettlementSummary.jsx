@@ -67,9 +67,9 @@ const SettlementSummary = () => {
 
 
   const sections = [
-    { title: "Unpaid Invoices", amount: `₹${unPaidInvoice?.unpaidAmount || 0}` },
+    { title: "Older Pending Invoices", amount: `₹${unPaidInvoice?.unpaidAmount || 0}` },
      {
-    title: "Other Invoices",
+    title: "Current Pending Invoices",
     amount: `₹${customerRentInfo?.otherInvoicesInfo?.totalPendingAmount || 0}`
   },
 
@@ -443,10 +443,10 @@ const SettlementSummary = () => {
                           className="flex items-center justify-between px-3 py-3 cursor-pointer "
 
                           onClick={() => {
-                            if (item.title === "Unpaid Invoices") {
+                            if (item.title === "Older Pending Invoices") {
                               setShowUnpaid(!showUnpaid);
                             }
-if (item.title === "Other Invoices") {
+if (item.title === "Current Pending Invoices") {
   setShowOtherInvoices(!showOtherInvoices);
 }
                             if (item.title === "Refundable Rent" ||
@@ -485,11 +485,11 @@ if (item.title === "Other Invoices") {
                           <div className="flex items-center gap-3">
                             <img
                               src={Arrow}
-                              className={`w-4 h-4 transition-transform ${item.title === "Unpaid Invoices"
+                              className={`w-4 h-4 transition-transform ${item.title === "Older Pending Invoices"
                                 ? showUnpaid
                                   ? "rotate-[270deg]"
                                   : "rotate-90"
-                                    : item.title === "Other Invoices"
+                                    : item.title === "Current Pending Invoices"
     ? showOtherInvoices
       ? "rotate-[270deg]"
       : "rotate-90"
@@ -586,7 +586,7 @@ if (item.title === "Other Invoices") {
                         </div>
 
 
-                        {item.title === "Unpaid Invoices" && showUnpaid && (
+                        {item.title === "Older Pending Invoices" && showUnpaid && (
                           <div className="px-4 pb-4">
                             <div className="overflow-hidden rounded border border-[#EAECF0] text-left">
 
@@ -633,7 +633,7 @@ if (item.title === "Other Invoices") {
                           </div>
                         )}
 
-{item.title === "Other Invoices" && showOtherInvoices && (
+{item.title === "Current Pending Invoices" && showOtherInvoices && (
   <div className="px-4 pb-4">
     <div className="overflow-hidden rounded border border-[#EAECF0] text-left">
 
@@ -747,7 +747,7 @@ if (item.title === "Other Invoices") {
                                     >
                                       <img
                                         src={Arrow}
-                                        className={`w-4 h-4 transition-transform ${item.title === "Unpaid Invoices"
+                                        className={`w-4 h-4 transition-transform ${item.title === "Older Pending Invoices"
                                           ? showUnpaid
                                             ? "rotate-[270deg]"
                                             : "rotate-90"
@@ -1403,10 +1403,8 @@ if (item.title === "Other Invoices") {
                           <div className="flex justify-between items-center mb-5">
                             <span className="text-[16px] text-[#101828]">
                               Total Rent (
-                              ₹{payableRentAmount.toFixed(2)}
-                              -
-                              ₹{Number(customerRentInfo?.currentRentPaid || 0).toFixed(2)}
-                              )
+                              ₹{payableRentAmount.toFixed(2)} - ₹{Number(customerRentInfo?.currentRentPaid || 0).toFixed(2)})
+                               
                             </span>
 
                             <span className="text-[16px] font-medium">
@@ -1509,7 +1507,7 @@ if (item.title === "Other Invoices") {
 
                           <div className="flex justify-between">
                             <span className="font-normal font-inter">
-                              Unpaid Invoices
+                              Older Pending Invoices
                             </span>
 
                             <span className="font-medium font-inter">
@@ -1518,7 +1516,7 @@ if (item.title === "Other Invoices") {
                           </div>
                            <div className="flex justify-between">
                             <span className="font-normal font-inter">
-                              Other Invoices
+                              Current Pending Invoices
                             </span>
 
                             <span className="font-medium font-inter">

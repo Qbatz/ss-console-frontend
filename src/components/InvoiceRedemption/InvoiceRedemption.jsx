@@ -227,7 +227,7 @@ setModalType("success");
 >
            <table className="w-max min-w-full text-sm">
 
-             <thead className="sticky top-0 z-50 bg-[#F8F9FF]">
+             <thead className="sticky top-0 z-50 bg-[#F8F9FF] text-gray-500 uppercase whitespace-nowrap text-sm">
                 <tr>
                   <th className="sticky left-0 z-30 bg-[#F8F9FF] px-3 py-2 text-left whitespace-nowrap min-w-[180px]">
   Source Invoice

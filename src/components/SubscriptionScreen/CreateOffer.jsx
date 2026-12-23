@@ -44,10 +44,10 @@ const CreateOffer = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          {/* LEFT SIDE */}
+          
           <div className="col-span-1 lg:col-span-2 space-y-6">
 
-            {/* STEP 1 */}
+           
             <div className="bg-white-common p-5 rounded-xl border border-gray-200">
 
               <h2 className="flex items-center gap-2 mb-4 text-left font-semibold">
@@ -60,7 +60,7 @@ const CreateOffer = () => {
 
               </h2>
 
-              {/* BASE PLAN */}
+              
               <div className="border rounded-lg p-4 mb-4 flex justify-between items-center border-[#002DB8] border-2 bg-[#EFECFF]">
                 <div>
                   <p className="text-sm font-medium">{plan?.planName}</p>
@@ -71,7 +71,7 @@ const CreateOffer = () => {
                 <input type="radio" checked readOnly />
               </div>
 
-              {/* ADDONS */}
+             
 
               <p className="text-sm text-gray-400 mb-2 text-left">Select Add-ons</p>
 
@@ -79,13 +79,13 @@ const CreateOffer = () => {
 
 
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border p-3 rounded-lg">
-                  {/* LEFT SIDE */}
+                  
                   <div className="flex items-center gap-3">
 
-                    {/* ICON */}
+                   
                     <img src={Container} alt="Container" className="w-5 h-5" />
 
-                    {/* TEXT */}
+                    
                     <div>
                       <p className="text-sm font-medium">
                         WhatsApp Integration
@@ -97,7 +97,7 @@ const CreateOffer = () => {
 
                   </div>
 
-                  {/* RIGHT SIDE */}
+                  
                   <div className="flex items-center gap-3">
                     <span className="text-blue-600 font-medium">₹99</span>
                     <input
@@ -110,13 +110,13 @@ const CreateOffer = () => {
                 </div>
                 <div className="flex justify-between items-center border p-3 rounded-lg border-gray-200">
 
-                  {/* LEFT SIDE */}
+                  
                   <div className="flex items-center gap-3">
 
-                    {/* ICON */}
+                    
                     <img src={Background} alt="Background" className="w-7 h-7" />
 
-                    {/* TEXT */}
+                  
                     <div>
                       <p className="text-sm font-medium">
                         KYC Verification
@@ -128,7 +128,7 @@ const CreateOffer = () => {
 
                   </div>
 
-                  {/* RIGHT SIDE */}
+                  
                   <div className="flex items-center gap-3">
                     <span className="text-blue-600 font-medium">₹59</span>
                     <input
@@ -143,7 +143,7 @@ const CreateOffer = () => {
               </div>
             </div>
 
-            {/* STEP 2 */}
+           
             <h2 className="flex items-center gap-2 mb-4 text-left font-semibold">
 
               <span className="w-6 h-6 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 text-xs">
@@ -178,7 +178,7 @@ const CreateOffer = () => {
 
             <div className="space-y-3">
 
-              {/* ITEM 1 */}
+            
               <label className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
 
                 <input
@@ -192,7 +192,7 @@ const CreateOffer = () => {
 
               </label>
 
-              {/* ITEM 2 */}
+             
               <label className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
 
                 <input
@@ -206,7 +206,7 @@ const CreateOffer = () => {
 
               </label>
 
-              {/* ITEM 3 */}
+              
               <label className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
 
                 <input
@@ -284,7 +284,7 @@ const CreateOffer = () => {
 
           </div>
 
-          {/* RIGHT SIDE (SUMMARY) */}
+          
           <div className="flex flex-col gap-3 lg:sticky lg:top-6">
             <div className="bg-[#1E3A8A] text-white p-5 rounded-xl h-fit">
 

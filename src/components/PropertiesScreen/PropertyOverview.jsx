@@ -12,6 +12,7 @@ import ViewImg from "../../assets/View.png";
 import ProductSupport from "./ProductSupport";
 import StaffScreen from "./StaffScreen";
 import InvoicesRedemption from "./InvoicesRedemption";
+import AmountMismatch from "./InvoiceMismatchAmount";
 import PropertyActive from "./ActiveScreen";
 import swap from "../../assets/arrowswap.png";
 import Star from "../../assets/star.png"
@@ -44,9 +45,9 @@ import Maxmize from "../../assets/maximize.png";
 import EnableImg from "../../assets/enableImg.png"
 
 const PropertyOverview = () => {
-  const { hostels, getHostels, loading, getHostelById, hardResetHostel, errorMsg, accessError, generateOrderHistory, sharePaymentLink, getTenantDeductions,recalculateTenant,updateRecurringConfig,  getHostelFollowUpStatus,
-  updateHostelFollowUpStatus,
-  getHostelFollowUp } = useHostel();
+  const { hostels, getHostels, loading, getHostelById, hardResetHostel, errorMsg, accessError, generateOrderHistory, sharePaymentLink, getTenantDeductions, recalculateTenant, updateRecurringConfig, getHostelFollowUpStatus,
+    updateHostelFollowUpStatus,
+    getHostelFollowUp } = useHostel();
   const { owners, totalItems, totalPages, getOwners, getOwnerById, deleteTenant } = useOwners();
   const { adminDetails, agentRoles, getAgentRoles, getAgentRoleById, deleteAgentRole, } = useRole();
   const { createSubscription, getTrialDaysExtReason } = useSubscription();
@@ -60,17 +61,17 @@ const PropertyOverview = () => {
   const [showTrialPlanDropdown, setShowTrialPlanDropdown] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [showUpdateStatusModal, setShowUpdateStatusModal] = useState(false);
-const [updateStatus, setUpdateStatus] = useState("");
-const [additionalComments, setAdditionalComments] = useState("");
-const [updateReason, setUpdateReason] = useState("");
+  const [updateStatus, setUpdateStatus] = useState("");
+  const [additionalComments, setAdditionalComments] = useState("");
+  const [updateReason, setUpdateReason] = useState("");
+  const [tenantSearch, setTenantSearch] = useState("");
+  const [followUpStatuses, setFollowUpStatuses] = useState([]);
+  const [followUpHistory, setFollowUpHistory] = useState([]);
 
-const [followUpStatuses, setFollowUpStatuses] = useState([]);
-const [followUpHistory, setFollowUpHistory] = useState([]);
-
-const [statusError, setStatusError] = useState("");
+  const [statusError, setStatusError] = useState("");
 
 
-const [latestdata, setLatestData] = useState("");
+  const [latestdata, setLatestData] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedTenantId, setSelectedTenantId] = useState(null);
   const [phone, setPhone] = useState("");
@@ -86,19 +87,16 @@ const [latestdata, setLatestData] = useState("");
   const [generateLoading, setGenerateLoading] = useState(false);
   const [isPaymentGenerated, setIsPaymentGenerated] = useState(false);
   const generateLock = useRef(false);
-  const [showApproveModal, setShowApproveModal] =
-    useState(false);
+  const [showApproveModal, setShowApproveModal] = useState(false);
   const { getKYCList, approveKYC } = useKyc();
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
   const [showSummary, setShowSummary] = useState(false);
   const approveLock = useRef(false);
   const [activeFilter, setActiveFilter] = useState("All");
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
-
   const [showAllMenu, setShowAllMenu] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [showViewMenu, setShowViewMenu] = useState(false);
-
   const [selectedType, setSelectedType] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [selectedView, setSelectedView] = useState("Select");
@@ -109,42 +107,41 @@ const [latestdata, setLatestData] = useState("");
   console.log("selectedCustomerId", selectedCustomerId)
   const [approveLoading, setApproveLoading] = useState(false);
   const [showRecalculateModal, setShowRecalculateModal] = useState(false);
-const [selectedRecalculateCustomerId, setSelectedRecalculateCustomerId] = useState(null);
-const [recalculateLoading, setRecalculateLoading] = useState(false);
-const [showFeatureControls, setShowFeatureControls] = useState(false);
-const [showEnableBillReview, setShowEnableBillReview] = useState(false);
+  const [selectedRecalculateCustomerId, setSelectedRecalculateCustomerId] = useState(null);
+  const [recalculateLoading, setRecalculateLoading] = useState(false);
+  const [showFeatureControls, setShowFeatureControls] = useState(false);
+  const [showEnableBillReview, setShowEnableBillReview] = useState(false);
+  const [showFeatureStatusPopup, setShowFeatureStatusPopup] = useState(false);
+  const searchTimer = useRef(null);
+  const [isFeatureEnabled, setIsFeatureEnabled] = useState(
+    hostelData?.recurringConfiguration?.shouldVerify === true
+  );
+  useEffect(() => {
+    if (!showUpdateStatusModal) return;
 
-const [showFeatureStatusPopup, setShowFeatureStatusPopup] = useState(false);
+    const fetchFollowUpStatuses = async () => {
+      const res = await getHostelFollowUpStatus();
 
-const [isFeatureEnabled, setIsFeatureEnabled] = useState(
-  hostelData?.recurringConfiguration?.shouldVerify === true
-);
-useEffect(() => {
-  if (!showUpdateStatusModal) return;
-
-  const fetchFollowUpStatuses = async () => {
-    const res = await getHostelFollowUpStatus();
-
-    if (res?.success) {
-      const statuses = Array.isArray(res?.data)
-        ? res.data
-        : res?.data?.statuses ||
+      if (res?.success) {
+        const statuses = Array.isArray(res?.data)
+          ? res.data
+          : res?.data?.statuses ||
           res?.data?.data ||
           [];
 
-      setFollowUpStatuses(statuses);
-    } else {
-      setFollowUpStatuses([]);
-    }
-  };
+        setFollowUpStatuses(statuses);
+      } else {
+        setFollowUpStatuses([]);
+      }
+    };
 
-  fetchFollowUpStatuses();
-}, [showUpdateStatusModal]);
-useEffect(() => {
-  setIsFeatureEnabled(
-    hostelData?.recurringConfiguration?.shouldVerify === true
-  );
-}, [hostelData?.recurringConfiguration?.shouldVerify]);
+    fetchFollowUpStatuses();
+  }, [showUpdateStatusModal]);
+  useEffect(() => {
+    setIsFeatureEnabled(
+      hostelData?.recurringConfiguration?.shouldVerify === true
+    );
+  }, [hostelData?.recurringConfiguration?.shouldVerify]);
   useEffect(() => {
 
     const fetchReasons = async () => {
@@ -165,6 +162,7 @@ useEffect(() => {
     fetchReasons();
 
   }, []);
+
   const { canRead, canWrite, canUpdate, canDelete } =
     usePermission("Tenants");
   const {
@@ -177,7 +175,7 @@ useEffect(() => {
   const { canWrite: canResetWrite } = usePermission("Reset hostel");
   const { plans, getPlans, getPlansDropdown } = usePlan();
 
-  console.log("paidBy", paidBy)
+ 
   useEffect(() => {
     getPlansDropdown().then((res) => {
       if (res?.success) {
@@ -205,12 +203,13 @@ useEffect(() => {
       role: "Staff"
     }))
   ];
+
   const trialPlans = dropdownPlans?.trialPlans || [];
   console.log("dropdownPlans", dropdownPlans)
   useEffect(() => {
     getPlans()
   }, [])
-  // const [activeTab, setActiveTab] = useState("tenants");
+
 
 
   const [showSharing, setShowSharing] = useState(false);
@@ -245,7 +244,7 @@ useEffect(() => {
   const [showPlanDropdown, setShowPlanDropdown] = useState(false);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [showAgentModal, setShowAgentModal] = useState(false);
-  {/* STATE */ }
+
   const [showPaymentDrawer, setShowPaymentDrawer] = useState(false);
 
   const [paymentPlan, setPaymentPlan] = useState("");
@@ -264,6 +263,8 @@ useEffect(() => {
       location.state?.activeTab ||
       "tenants"
     );
+
+
   useEffect(() => {
     if (location.state?.activeTab) {
       setActiveTab(
@@ -272,10 +273,17 @@ useEffect(() => {
     }
   }, [location.state]);
 
-  const fetchData = async () => {
+  const fetchData = async (
+    tenantName = "",
+    invoiceNumber = ""
+  ) => {
     if (!hostelId) return;
 
-    const res = await getHostelById(hostelId);
+    const res = await getHostelById(
+      hostelId,
+      tenantName,
+      invoiceNumber
+    );
 
     if (res?.success) {
       setHostelData(res.data);
@@ -407,140 +415,233 @@ useEffect(() => {
       }, 1000);
     }
   };
+  const isSubmittingRef = useRef(false);
+  const [trialLoading, setTrialLoading] = useState(false);
   const handleTrialWithDays = async () => {
 
-    let hasError = false;
+  if (isSubmittingRef.current) return;
 
-    if (!days) {
-      setDaysError("Please Choose Days");
-      hasError = true;
-    }
-    if (!selectedReason) {
-      setReasonError(
-        "Please Select Reason"
-      );
-      hasError = true;
-    }
+  let hasError = false;
 
-    if (hasError) return;
+  if (!days) {
+    setDaysError("Please Choose Days");
+    hasError = true;
+  }
 
-    // 🔥 first plan auto pick
-    const firstPlan = dropdownPlans?.expandableTrialPlans?.[0];
+  if (!selectedReason) {
+    setReasonError("Please Select Reason");
+    hasError = true;
+  }
 
-    if (!firstPlan) {
-      setDaysError("No expandable trial plan available");
-      return;
-    }
+  if (hasError) return;
 
-    const payload = {
-      trialDays: Number(days),
-      paidAmount: 0,
-      discountAmount: 0,
-      planCode: firstPlan.planCode,
+  const firstPlan = dropdownPlans?.expandableTrialPlans?.[0];
 
-      trialDaysReason:
-        selectedReason,
-
-      trialDaysRemarks:
-        remarks
-    };
-    const res = await createSubscription(
-      // trialPlan?.hostelId,
-      hostelId,
-      payload
-    );
-
-    if (res?.success) {
-      setModalType("success");
-      setMessage(res.message);
-      setShowSuccess(true);
-
-      await getHostels(1, 10, "");
-      const updated = await getHostelById(hostelId);
-
-      if (updated?.success) {
-        setHostelData(updated.data);
-      }
-      setTimeout(() => {
-        setShowSuccess(false);
-        setShowTrialModal(false);
-        setDays("");
-        setSelectedReason("")
-      }, 1000);
-
-    } else {
-      setDaysError(res?.message);
-      setModalType("error");
-      setMessage(res?.message);
-      setShowSuccess(true);
-
-      setTimeout(() => {
-        setShowSuccess(false);
-      }, 1000);
-    }
-  };
-
-
-  const handleRecalculate = async () => {
-  if (!selectedRecalculateCustomerId || recalculateLoading) {
+  if (!firstPlan) {
+    setDaysError("No expandable trial plan available");
     return;
   }
 
-  try {
-    setRecalculateLoading(true);
+  const payload = {
+    trialDays: Number(days),
+    paidAmount: 0,
+    discountAmount: 0,
+    planCode: firstPlan.planCode,
+    trialDaysReason: selectedReason,
+    trialDaysRemarks: remarks
+  };
 
-    const res = await recalculateTenant(
-      selectedRecalculateCustomerId
-    );
+  
+  isSubmittingRef.current = true;
+  setTrialLoading(true);
+
+  try {
+    const res = await createSubscription(hostelId, payload);
 
     if (res?.success) {
-      setModalType("success");
-      setMessage(
-        res?.message || "Recalculated successfully"
-      );
-      setShowSuccess(true);
-
-      setShowRecalculateModal(false);
-
-      // Refresh tenant data
-      const updated = await getHostelById(hostelId);
-
-      if (updated?.success) {
-        setHostelData(updated.data);
-      }
-
-      setTimeout(() => {
+  setModalType("success");
+  setMessage(res.message);
+  setShowSuccess(true);
+  setTimeout(() => {
         setShowSuccess(false);
-      }, 1500);
-    } else {
-      setModalType("error");
-      setMessage(
-        res?.message || "Recalculate failed"
-      );
-      setShowSuccess(true);
+        setShowTrialModal(false);
+        setDays("");
+        setSelectedReason("");
+      }, 1000);
 
-      setTimeout(() => {
+  await getHostels(1, 10, "");
+
+  const updated = await getHostelById(hostelId);
+
+  if (updated?.success) {
+    setHostelData(updated.data);
+  }
+
+  close
+  setShowTrialModal(false);
+  setDays("");
+  setSelectedReason("");
+  setRemarks("");
+} else {
+  setDaysError(res?.message);
+  setModalType("error");
+  setMessage(res?.message);
+  setShowSuccess(true);
+   setTimeout(() => {
         setShowSuccess(false);
-      }, 1500);
-    }
+      }, 1000);
+    
+}
+
   } catch (error) {
-    console.error("Recalculate Error:", error);
+    console.error("Trial API Error:", error);
 
     setModalType("error");
-    setMessage(
-      error?.response?.data?.message ||
-      error?.message ||
-      "Something went wrong"
-    );
+    setMessage("Something went wrong");
     setShowSuccess(true);
+     setTimeout(() => {
+        setShowSuccess(false);
+      }, 1000);
 
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 1500);
   } finally {
-    setRecalculateLoading(false);
-  }
+  isSubmittingRef.current = false;
+  setTrialLoading(false);
+}
 };
+  // const handleTrialWithDays = async () => {
+
+  //   let hasError = false;
+
+  //   if (!days) {
+  //     setDaysError("Please Choose Days");
+  //     hasError = true;
+  //   }
+  //   if (!selectedReason) {
+  //     setReasonError(
+  //       "Please Select Reason"
+  //     );
+  //     hasError = true;
+  //   }
+
+  //   if (hasError) return;
+
+  //   // 🔥 first plan auto pick
+  //   const firstPlan = dropdownPlans?.expandableTrialPlans?.[0];
+
+  //   if (!firstPlan) {
+  //     setDaysError("No expandable trial plan available");
+  //     return;
+  //   }
+
+  //   const payload = {
+  //     trialDays: Number(days),
+  //     paidAmount: 0,
+  //     discountAmount: 0,
+  //     planCode: firstPlan.planCode,
+
+  //     trialDaysReason:
+  //       selectedReason,
+
+  //     trialDaysRemarks:
+  //       remarks
+  //   };
+  //   const res = await createSubscription(
+  //     // trialPlan?.hostelId,
+  //     hostelId,
+  //     payload
+  //   );
+
+  //   if (res?.success) {
+  //     setModalType("success");
+  //     setMessage(res.message);
+  //     setShowSuccess(true);
+
+  //     await getHostels(1, 10, "");
+  //     const updated = await getHostelById(hostelId);
+
+  //     if (updated?.success) {
+  //       setHostelData(updated.data);
+  //     }
+  //     setTimeout(() => {
+  //       setShowSuccess(false);
+  //       setShowTrialModal(false);
+  //       setDays("");
+  //       setSelectedReason("")
+  //     }, 1000);
+
+  //   } else {
+  //     setDaysError(res?.message);
+  //     setModalType("error");
+  //     setMessage(res?.message);
+  //     setShowSuccess(true);
+
+  //     setTimeout(() => {
+  //       setShowSuccess(false);
+  //     }, 1000);
+  //   }
+  // };
+
+
+  const handleRecalculate = async () => {
+    if (!selectedRecalculateCustomerId || recalculateLoading) {
+      return;
+    }
+
+    try {
+      setRecalculateLoading(true);
+
+      const res = await recalculateTenant(
+        selectedRecalculateCustomerId
+      );
+
+      if (res?.success) {
+        setModalType("success");
+        setMessage(
+          res?.message || "Recalculated successfully"
+        );
+        setShowSuccess(true);
+
+        setShowRecalculateModal(false);
+
+        // Refresh tenant data
+        const updated = await getHostelById(hostelId);
+
+        if (updated?.success) {
+          setHostelData(updated.data);
+        }
+
+        setTimeout(() => {
+          setShowSuccess(false);
+        }, 1500);
+      } else {
+        setModalType("error");
+        setMessage(
+          res?.message || "Recalculate failed"
+        );
+        setShowSuccess(true);
+
+        setTimeout(() => {
+          setShowSuccess(false);
+        }, 1500);
+      }
+    } catch (error) {
+      console.error("Recalculate Error:", error);
+
+      setModalType("error");
+      setMessage(
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong"
+      );
+      setShowSuccess(true);
+
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 1500);
+    } finally {
+      setRecalculateLoading(false);
+    }
+  };
   // const handleTrialOnly = async () => {
 
   //   // if (!selectedPlanCode) {
@@ -1271,41 +1372,60 @@ useEffect(() => {
     );
   }
 
-const handleFeatureStatusUpdate = async () => {
-  if (!hostelData?.hostelId) return;
+  const handleFeatureStatusUpdate = async () => {
+    if (!hostelData?.hostelId) return;
 
-  try {
-    const result = await updateRecurringConfig(
-      hostelData.hostelId,
-      isFeatureEnabled
-    );
-
-    if (result?.success) {
-      setModalType("success");
-
-      setMessage(
-        result?.data?.message ||
-        result?.message ||
-        (
-          isFeatureEnabled
-            ? "Pre-Generation Bill Review enabled successfully"
-            : "Pre-Generation Bill Review disabled successfully"
-        )
+    try {
+      const result = await updateRecurringConfig(
+        hostelData.hostelId,
+        isFeatureEnabled
       );
 
-      setShowSuccess(true);
+      if (result?.success) {
+        setModalType("success");
 
-      await fetchData();
+        setMessage(
+          result?.data?.message ||
+          result?.message ||
+          (
+            isFeatureEnabled
+              ? "Pre-Generation Bill Review enabled successfully"
+              : "Pre-Generation Bill Review disabled successfully"
+          )
+        );
 
-      setTimeout(() => {
-        setShowSuccess(false);
-        setShowFeatureStatusPopup(false);
-      }, 1500);
-    } else {
+        setShowSuccess(true);
+
+        await fetchData();
+
+        setTimeout(() => {
+          setShowSuccess(false);
+          setShowFeatureStatusPopup(false);
+        }, 1500);
+      } else {
+        setModalType("error");
+
+        setMessage(
+          result?.message ||
+          "Failed to update feature status"
+        );
+
+        setShowSuccess(true);
+
+        setTimeout(() => {
+          setShowSuccess(false);
+        }, 2000);
+      }
+    } catch (error) {
+      console.error(
+        "FEATURE STATUS UPDATE ERROR:",
+        error
+      );
+
       setModalType("error");
 
       setMessage(
-        result?.message ||
+        error?.response?.data?.message ||
         "Failed to update feature status"
       );
 
@@ -1315,94 +1435,75 @@ const handleFeatureStatusUpdate = async () => {
         setShowSuccess(false);
       }, 2000);
     }
-  } catch (error) {
-    console.error(
-      "FEATURE STATUS UPDATE ERROR:",
-      error
-    );
-
-    setModalType("error");
-
-    setMessage(
-      error?.response?.data?.message ||
-      "Failed to update feature status"
-    );
-
-    setShowSuccess(true);
-
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 2000);
-  }
-};
-
-const handleUpdateStatus = async () => {
-  setStatusError("");
-  setReasonError("");
-
-  if (!hostelData?.hostelId) {
-    setMessage("Hostel ID is required");
-    setModalType("error");
-    setShowSuccess(true);
-
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 1500);
-
-    return;
-  }
-
-  let hasError = false;
-
-  if (!updateStatus) {
-    setStatusError("Please select status");
-    hasError = true;
-  }
-
-  if (!updateReason) {
-    setReasonError("Please select reason");
-    hasError = true;
-  }
-
-  if (hasError) return;
-
-  const payload = {
-    hostelId: hostelData.hostelId,
-    status: updateStatus,
-    reason: updateReason,
-    comments: additionalComments.trim(),
   };
 
-  const res = await updateHostelFollowUpStatus(payload);
-
-  if (res?.success) {
-    setShowUpdateStatusModal(false);
-
-    setUpdateStatus("");
-    setUpdateReason("");
-    setAdditionalComments("");
+  const handleUpdateStatus = async () => {
     setStatusError("");
     setReasonError("");
 
-    setModalType("success");
-    setMessage(res?.message || "Status updated successfully");
-    setShowSuccess(true);
+    if (!hostelData?.hostelId) {
+      setMessage("Hostel ID is required");
+      setModalType("error");
+      setShowSuccess(true);
 
-    await fetchData();
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 1500);
 
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 1500);
-  } else {
-    setModalType("error");
-    setMessage(res?.message || "Failed to update status");
-    setShowSuccess(true);
+      return;
+    }
 
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 1500);
-  }
-};
+    let hasError = false;
+
+    if (!updateStatus) {
+      setStatusError("Please select status");
+      hasError = true;
+    }
+
+    if (!updateReason) {
+      setReasonError("Please select reason");
+      hasError = true;
+    }
+
+    if (hasError) return;
+
+    const payload = {
+      hostelId: hostelData.hostelId,
+      status: updateStatus,
+      reason: updateReason,
+      comments: additionalComments.trim(),
+    };
+
+    const res = await updateHostelFollowUpStatus(payload);
+
+    if (res?.success) {
+      setShowUpdateStatusModal(false);
+
+      setUpdateStatus("");
+      setUpdateReason("");
+      setAdditionalComments("");
+      setStatusError("");
+      setReasonError("");
+
+      setModalType("success");
+      setMessage(res?.message || "Status updated successfully");
+      setShowSuccess(true);
+
+      await fetchData();
+
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 1500);
+    } else {
+      setModalType("error");
+      setMessage(res?.message || "Failed to update status");
+      setShowSuccess(true);
+
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 1500);
+    }
+  };
 
   return (
     <DashboardLayout>
@@ -1712,28 +1813,28 @@ const handleUpdateStatus = async () => {
                       <span className="whitespace-nowrap text-textDark text-[13px] font-inter">
                         {hostelData.createdAtDate}
                       </span>
-<div className="relative inline-flex items-center group">
-<button
-  type="button"
-  onClick={() => {
-    setIsFeatureEnabled(
-      hostelData?.recurringConfiguration?.shouldVerify === true
-    );
+                      <div className="relative inline-flex items-center group">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsFeatureEnabled(
+                              hostelData?.recurringConfiguration?.shouldVerify === true
+                            );
 
-    setShowFeatureStatusPopup(true);
-  }}
-  className="cursor-pointer"
->
-  <img
-    src={EnableImg}
-    className="w-6 h-6 object-contain"
-    alt="Feature Controls"
-  />
-</button>
+                            setShowFeatureStatusPopup(true);
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <img
+                            src={EnableImg}
+                            className="w-6 h-6 object-contain"
+                            alt="Feature Controls"
+                          />
+                        </button>
 
-  
-  <div
-    className="
+
+                        <div
+                          className="
       absolute
       top-10
       right-0
@@ -1754,10 +1855,10 @@ const handleUpdateStatus = async () => {
       duration-150
       pointer-events-none
     "
-  >
-    Feature Controls
-  </div>
-</div>
+                        >
+                          Feature Controls
+                        </div>
+                      </div>
                     </div>
 
 
@@ -1796,7 +1897,7 @@ const handleUpdateStatus = async () => {
                         />
                       </button>
 
-                      
+
                       <div
                         className="
       absolute
@@ -1887,19 +1988,19 @@ const handleUpdateStatus = async () => {
                     >
                       ⋮
                     </button> */}
-   <div className="relative menu-container">
+                    <div className="relative menu-container">
 
- 
-  <button
-    type="button"
-    onClick={() =>
-      setOpenMenu(
-        openMenu === "property-status"
-          ? null
-          : "property-status"
-      )
-    }
-    className="
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenMenu(
+                            openMenu === "property-status"
+                              ? null
+                              : "property-status"
+                          )
+                        }
+                        className="
       w-8
       h-8
       flex
@@ -1913,14 +2014,14 @@ const handleUpdateStatus = async () => {
       duration-200
       cursor-pointer
     "
-  >
-    ⋮
-  </button>
+                      >
+                        ⋮
+                      </button>
 
- 
-  {openMenu === "property-status" && (
-    <div
-      className="
+
+                      {openMenu === "property-status" && (
+                        <div
+                          className="
         absolute
         right-0
         top-10
@@ -1933,35 +2034,35 @@ const handleUpdateStatus = async () => {
         p-1
         z-[9999]
       "
-    >
-      <button
-        type="button"
-        onClick={async () => {
-          setOpenMenu(null);
+                        >
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setOpenMenu(null);
 
-          setUpdateStatus("");
-          setUpdateReason("");
-          setAdditionalComments("");
-          setStatusError("");
-          setReasonError("");
+                              setUpdateStatus("");
+                              setUpdateReason("");
+                              setAdditionalComments("");
+                              setStatusError("");
+                              setReasonError("");
 
-          const res = await getHostelFollowUp(
-            hostelData.hostelId
-          );
+                              const res = await getHostelFollowUp(
+                                hostelData.hostelId
+                              );
 
-          if (res?.success) {
-            setFollowUpHistory(
-              res?.data?.hostelFollowUpHistory || []
-            );
+                              if (res?.success) {
+                                setFollowUpHistory(
+                                  res?.data?.hostelFollowUpHistory || []
+                                );
 
-            setLatestData(res?.data);
-          } else {
-            setFollowUpHistory([]);
-          }
+                                setLatestData(res?.data);
+                              } else {
+                                setFollowUpHistory([]);
+                              }
 
-          setShowUpdateStatusModal(true);
-        }}
-        className="
+                              setShowUpdateStatusModal(true);
+                            }}
+                            className="
           w-full
           px-3
           py-2
@@ -1972,13 +2073,13 @@ const handleUpdateStatus = async () => {
           hover:bg-[#F5F7FA]
           transition-all cursor-pointer
         "
-      >
-        Update Status
-      </button>
-    </div>
-  )}
+                          >
+                            Update Status
+                          </button>
+                        </div>
+                      )}
 
-</div>
+                    </div>
 
                   </div>
 
@@ -2362,7 +2463,7 @@ const handleUpdateStatus = async () => {
     "
           >
 
-            {/* ACTIVE TENANTS */}
+           
             <div className="px-2 lg:px-4">
 
               <p
@@ -2387,7 +2488,7 @@ const handleUpdateStatus = async () => {
 
             </div>
 
-            {/* ROOMS & BEDS */}
+            
             <div className="px-2 lg:px-4">
 
               <div className="flex items-center gap-1">
@@ -2427,7 +2528,7 @@ const handleUpdateStatus = async () => {
 
             </div>
 
-            {/* REVENUE */}
+            
             <div className="px-2 lg:px-4">
 
               <p
@@ -2452,7 +2553,7 @@ const handleUpdateStatus = async () => {
 
             </div>
 
-            {/* INVOICES */}
+          
             <div className="px-2 lg:px-4">
 
               <div className="flex items-center gap-1">
@@ -2466,16 +2567,7 @@ const handleUpdateStatus = async () => {
                   Total Invoices
                 </p>
 
-                {/* <img
-          src={ViewImg}
-          className="
-            w-3.5
-            h-3.5
-            opacity-70
-            cursor-pointer
-          "
-          onClick={() => setShowBillingRule(true)}
-        /> */}
+                
 
               </div>
 
@@ -2492,7 +2584,7 @@ const handleUpdateStatus = async () => {
 
             </div>
 
-            {/* SUPPORT */}
+           
             <div className="px-2 lg:px-4">
 
               <p
@@ -2536,7 +2628,7 @@ const handleUpdateStatus = async () => {
   "
         >
 
-          {/* HEADER */}
+         
           <div
             className="
       sticky
@@ -2574,6 +2666,7 @@ const handleUpdateStatus = async () => {
                 "staffs",
                 "Invoice",
                 "Invoice Redemption",
+                "Mismatch Invoice Amount",
                 "activity",
                 "Amenities",
                 "Configuration"
@@ -2606,7 +2699,7 @@ const handleUpdateStatus = async () => {
               ))}
 
             </div>
-            {activeTab === "Invoice" && (
+            {/* {activeTab === "Invoice" && (
               <div className="flex items-center gap-1 pb-4">
 
 
@@ -2632,7 +2725,7 @@ const handleUpdateStatus = async () => {
                   />
                 </button>
               </div>
-            )}
+            )} */}
 
             {showFilterDrawer && (
               <>
@@ -2672,8 +2765,7 @@ const handleUpdateStatus = async () => {
 
                     <div className="space-y-3">
 
-                      {/* ALL */}
-                      {/* All Dropdown */}
+
                       <div className="relative">
                         <button
                           onClick={() => setShowAllMenu(!showAllMenu)}
@@ -2722,7 +2814,7 @@ const handleUpdateStatus = async () => {
                         )}
                       </div>
 
-                      {/* STATUS */}
+                      
                       <div className="relative">
                         <div className="border-soft rounded-xl">
                           <button
@@ -2879,13 +2971,32 @@ const handleUpdateStatus = async () => {
             )}
           </div>
 
-          {/* TENANTS */}
+
           {activeTab === "tenants" && (
 
             canRead === true ? (
 
               <div className="overflow-x-auto p-4">
+                <div className="flex justify-end mb-3">
 
+                  <input
+                    type="text"
+                    value={tenantSearch}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setTenantSearch(value);
+
+                      clearTimeout(searchTimer.current);
+
+                      searchTimer.current = setTimeout(() => {
+                        fetchData(value);
+                      }, 500);
+                    }}
+                    placeholder="Search tenant name..."
+                    className="w-[240px] h-[34px] border border-borderSoft rounded-lg px-3 text-sm outline-none focus:border-blue-500"
+                  />
+
+                </div>
                 <div
                   className="
             max-h-[300px]
@@ -3307,30 +3418,29 @@ const handleUpdateStatus = async () => {
                                           });
                                         }}
                                         className={`text-left px-4 py-2 ${canWrite
-                                            ? "text-cardTitle hover:bg-cardBg cursor-pointer"
-                                            : "text-gray-400 cursor-not-allowed"
+                                          ? "text-cardTitle hover:bg-cardBg cursor-pointer"
+                                          : "text-gray-400 cursor-not-allowed"
                                           }`}
                                       >
                                         Generate
                                       </button>
                                     )}
-<button
-  disabled={!canWrite}
-  onClick={() => {
-    if (!canWrite) return;
+                                    <button
+                                      disabled={!canWrite}
+                                      onClick={() => {
+                                        if (!canWrite) return;
 
-    setSelectedRecalculateCustomerId(item.customerId);
-    setShowRecalculateModal(true);
-    setOpenMenu(null);
-  }}
-  className={`text-left px-4 py-2 ${
-    canWrite
-      ? "text-cardTitle hover:bg-cardBg cursor-pointer"
-      : "text-gray-400 cursor-not-allowed"
-  }`}
->
-  Recalculate Eb
-</button>
+                                        setSelectedRecalculateCustomerId(item.customerId);
+                                        setShowRecalculateModal(true);
+                                        setOpenMenu(null);
+                                      }}
+                                      className={`text-left px-4 py-2 ${canWrite
+                                          ? "text-cardTitle hover:bg-cardBg cursor-pointer"
+                                          : "text-gray-400 cursor-not-allowed"
+                                        }`}
+                                    >
+                                      Recalculate Eb
+                                    </button>
 
                                     {/* {item?.canApproveKyc === true && (
   <button
@@ -3366,8 +3476,8 @@ const handleUpdateStatus = async () => {
                                           setSelectedTenant(item);
                                         }}
                                         className={`text-left px-4 py-2 ${canWrite
-                                            ? "text-cardTitle hover:bg-cardBg cursor-pointer"
-                                            : "text-gray-400 cursor-not-allowed"
+                                          ? "text-cardTitle hover:bg-cardBg cursor-pointer"
+                                          : "text-gray-400 cursor-not-allowed"
                                           }`}
                                       >
                                         Approve KYC
@@ -3479,8 +3589,18 @@ const handleUpdateStatus = async () => {
               <InvoiceView
                 hostelData={hostelData}
                 refreshHostel={fetchData}
+                onSearch={(value) => fetchData("", value)}
+                selectedType={selectedType}
+                selectedStatus={selectedStatus}
               />
             )
+          )}
+
+           {activeTab === "Mismatch Invoice Amount" && (
+            <AmountMismatch
+              hostelData={hostelData}
+              refreshHostel={fetchData}
+            />
           )}
 
           {activeTab === "Invoice Redemption" && (
@@ -4821,18 +4941,17 @@ const handleUpdateStatus = async () => {
               </button>
 
               <button
-                onClick={handleTrialWithDays}
-                className="
-            px-5 py-2.5
-            rounded-xl
-            bg-blue-600
-            text-white
-            hover:bg-blue-700
-            cursor-pointer
-          "
-              >
-                Confirm Extension
-              </button>
+  type="button"
+  onClick={handleTrialWithDays}
+  disabled={trialLoading}
+  className={`px-5 py-2.5 rounded-xl
+    ${trialLoading
+      ? "bg-gray-400 cursor-not-allowed"
+      : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+    } text-white`}
+>
+  {trialLoading ? "Submitting..." : "Submit"}
+</button>
 
             </div>
 
@@ -7149,145 +7268,144 @@ const handleUpdateStatus = async () => {
           </div>
         </div>
       )}
-{showRecalculateModal && (
-  <div
-    className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-    onClick={() => {
-      if (!recalculateLoading) {
-        setShowRecalculateModal(false);
-        setSelectedRecalculateCustomerId(null);
-      }
-    }}
-  >
-
-    <div
-      className="bg-white-common rounded-2xl w-[500px] p-6 shadow-xl"
-      onClick={(e) => e.stopPropagation()}
-    >
-
-      <h2 className="text-[20px] font-medium text-[#1f2937] text-left">
-        Recalculate Electricity
-      </h2>
-
-      <p className="text-gray-500 mt-2 text-sm text-left">
-        Are you sure you want to recalculate?
-      </p>
-
-      <div className="flex justify-end gap-3 mt-8">
-
-        {/* CANCEL */}
-        <button
+      {showRecalculateModal && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
           onClick={() => {
-            setShowRecalculateModal(false);
-            setSelectedRecalculateCustomerId(null);
+            if (!recalculateLoading) {
+              setShowRecalculateModal(false);
+              setSelectedRecalculateCustomerId(null);
+            }
           }}
-          disabled={recalculateLoading}
-          className="border border-gray-300 px-8 py-3 rounded-xl text-gray-700 cursor-pointer"
         >
-          Cancel
-        </button>
 
-        {/* CONFIRM */}
-        <button
-          onClick={handleRecalculate}
-          disabled={recalculateLoading}
-          className={`px-8 py-3 rounded-xl text-white ${
-            recalculateLoading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-primaryBlue hover:bg-blue-700 cursor-pointer"
-          }`}
-        >
-          {recalculateLoading
-            ? "Recalculating..."
-            : "Confirm"}
-        </button>
+          <div
+            className="bg-white-common rounded-2xl w-[500px] p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
 
-      </div>
+            <h2 className="text-[20px] font-medium text-[#1f2937] text-left">
+              Recalculate Electricity
+            </h2>
 
-    </div>
-  </div>
-)}
-{showEnableBillReview && (
-  <div
-    className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
-    onClick={() => setShowEnableBillReview(false)}
-  >
-    <div
-      className="w-[395px] bg-white rounded-lg shadow-2xl overflow-hidden"
-      onClick={(e) => e.stopPropagation()}
-    >
+            <p className="text-gray-500 mt-2 text-sm text-left">
+              Are you sure you want to recalculate?
+            </p>
 
-      <div className="px-4 py-3 flex items-start gap-3 border-b border-[#E5E7EB] text-left" >
+            <div className="flex justify-end gap-3 mt-8">
 
-        <span className="text-orange-500 text-[20px]">
-          ⚠
-        </span>
+              {/* CANCEL */}
+              <button
+                onClick={() => {
+                  setShowRecalculateModal(false);
+                  setSelectedRecalculateCustomerId(null);
+                }}
+                disabled={recalculateLoading}
+                className="border border-gray-300 px-8 py-3 rounded-xl text-gray-700 cursor-pointer"
+              >
+                Cancel
+              </button>
 
-        <div className="flex-1">
+              {/* CONFIRM */}
+              <button
+                onClick={handleRecalculate}
+                disabled={recalculateLoading}
+                className={`px-8 py-3 rounded-xl text-white ${recalculateLoading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-primaryBlue hover:bg-blue-700 cursor-pointer"
+                  }`}
+              >
+                {recalculateLoading
+                  ? "Recalculating..."
+                  : "Confirm"}
+              </button>
 
-          <h2 className="text-[13px] font-semibold text-[#222] text-left">
-            Enable Pre-Generation Bill Review?
-          </h2>
+            </div>
 
-          <p className="text-[12px] text-[#555] mt-1 text-left">
-            This will enable the pre-generation invoice review workflow for
-            "{hostelData?.hostelName || "this property"}".
-          </p>
-
+          </div>
         </div>
-
-        <button
-          type="button"
+      )}
+      {showEnableBillReview && (
+        <div
+          className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
           onClick={() => setShowEnableBillReview(false)}
-          className="text-red-500 text-[14px] cursor-pointer"
         >
-          ×
-        </button>
+          <div
+            className="w-[395px] bg-white rounded-lg shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
 
-      </div>
+            <div className="px-4 py-3 flex items-start gap-3 border-b border-[#E5E7EB] text-left" >
 
-      <div className="px-4 py-3">
+              <span className="text-orange-500 text-[20px]">
+                ⚠
+              </span>
 
-        <div className="bg-[#F8F9FC] rounded-md p-3">
+              <div className="flex-1">
 
-          <p className="text-[8px] text-[#333]">
-            The property admin will be able to:
-          </p>
+                <h2 className="text-[13px] font-semibold text-[#222] text-left">
+                  Enable Pre-Generation Bill Review?
+                </h2>
 
-          <ul className="mt-2 pl-4 list-disc space-y-1 text-[8px] text-[#555]">
-            <li>
-              Review recurring invoice calculations
-            </li>
+                <p className="text-[12px] text-[#555] mt-1 text-left">
+                  This will enable the pre-generation invoice review workflow for
+                  "{hostelData?.hostelName || "this property"}".
+                </p>
 
-            <li>
-              View all invoices before generation
-            </li>
+              </div>
 
-            <li>
-              Select specific invoices to generate
-            </li>
+              <button
+                type="button"
+                onClick={() => setShowEnableBillReview(false)}
+                className="text-red-500 text-[14px] cursor-pointer"
+              >
+                ×
+              </button>
 
-            <li>
-              Generate all eligible invoices
-            </li>
+            </div>
 
-            <li>
-              Review billing exceptions before generation
-            </li>
-          </ul>
+            <div className="px-4 py-3">
 
-        </div>
+              <div className="bg-[#F8F9FC] rounded-md p-3">
 
-      </div>
+                <p className="text-[8px] text-[#333]">
+                  The property admin will be able to:
+                </p>
 
-      <div className="bg-[#FAFAFA] px-4 py-3 flex justify-end gap-2">
+                <ul className="mt-2 pl-4 list-disc space-y-1 text-[8px] text-[#555]">
+                  <li>
+                    Review recurring invoice calculations
+                  </li>
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowEnableBillReview(false)
-          }
-          className="
+                  <li>
+                    View all invoices before generation
+                  </li>
+
+                  <li>
+                    Select specific invoices to generate
+                  </li>
+
+                  <li>
+                    Generate all eligible invoices
+                  </li>
+
+                  <li>
+                    Review billing exceptions before generation
+                  </li>
+                </ul>
+
+              </div>
+
+            </div>
+
+            <div className="bg-[#FAFAFA] px-4 py-3 flex justify-end gap-2">
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowEnableBillReview(false)
+                }
+                className="
             px-4
             py-2
             border
@@ -7297,14 +7415,14 @@ const handleUpdateStatus = async () => {
             text-[#444]
             cursor-pointer
           "
-        >
-          Cancel
-        </button>
+              >
+                Cancel
+              </button>
 
-        <button
-          type="button"
-          onClick={handleEnableBillReview}
-          className="
+              <button
+                type="button"
+                onClick={handleEnableBillReview}
+                className="
             px-4
             py-2
             rounded-md
@@ -7313,110 +7431,110 @@ const handleUpdateStatus = async () => {
             text-[9px]
             cursor-pointer
           "
-        >
-          Enable Feature
-        </button>
+              >
+                Enable Feature
+              </button>
 
-      </div>
+            </div>
 
-    </div>
-  </div>
-)}
-
-{showFeatureStatusPopup && (
-  <div
-    className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
-    onClick={() => setShowFeatureStatusPopup(false)}
-  >
-    <div
-      className="w-[395px] bg-white rounded-lg shadow-2xl overflow-hidden"
-      onClick={(e) => e.stopPropagation()}
-    >
-
-     
-      <div className="px-4 py-3 flex items-start gap-3 border-b border-[#E5E7EB]">
-
-        <div className="text-orange-500 text-[20px]">
-          ⚠
+          </div>
         </div>
+      )}
 
-        <div className="flex-1">
-
-          <h2 className="text-[13px] font-semibold text-[#222] text-left">
-            {isFeatureEnabled
-              ? "Enable Pre-Generation Bill Review?" 
-              : "Disable Property Bill Review?"}
-          </h2>
-
-          <p className="text-[10px] text-[#555] mt-1 leading-4 text-left">
-            {isFeatureEnabled
-              ? "Recurring invoices for this property will no longer go through the pre-generation review workflow."
-              : `This will enable the pre-generation invoice review workflow for "${hostelData?.hostelName || "this property"}".`}
-          </p>
-
-        </div>
-
-        <button
-          type="button"
+      {showFeatureStatusPopup && (
+        <div
+          className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
           onClick={() => setShowFeatureStatusPopup(false)}
-          className="text-red-500 text-[14px] cursor-pointer"
         >
-          ×
-        </button>
-
-      </div>
-
-
-      {/* Content */}
-      <div className="px-4 py-3">
-
-        {!isFeatureEnabled ? (
-          <div className="bg-[#F8F9FC] rounded-md p-3 text-left">
-
-            <p className="text-[12px] text-[#333]">
-              The property admin will be able to:
-            </p>
-
-            <ul className="mt-2 pl-4 list-disc space-y-1.5  text-[#555] text-[12px]">
-              <li>Review recurring invoice calculations</li>
-              <li>View all invoices before generation</li>
-              <li>Select specific invoices to generate</li>
-              <li>Generate all eligible invoices</li>
-              <li>Review billing exceptions before generation</li>
-            </ul>
-
-          </div>
-        ) : (
-          <div className="bg-[#F8F9FC] rounded-md p-3 text-left">
-
-            <p className="text-[8px] text-[#555] leading-4">
-              Disabling this feature does not affect previously generated
-              invoices or existing billing records.
-            </p>
-
-          </div>
-        )}
+          <div
+            className="w-[395px] bg-white rounded-lg shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
 
 
-        {/* SWITCH */}
-        <div className="flex items-center justify-between mt-4">
+            <div className="px-4 py-3 flex items-start gap-3 border-b border-[#E5E7EB]">
 
-          <span className="text-[10px] font-semibold text-[#333]">
-            {isFeatureEnabled ? "Enabled" : "Disabled"}
-          </span>
+              <div className="text-orange-500 text-[20px]">
+                ⚠
+              </div>
 
-          <div className="flex items-center gap-2">
+              <div className="flex-1">
 
-            <span className="text-[8px] text-[#555]">
-              {isFeatureEnabled ? "On" : "Off"}
-            </span>
+                <h2 className="text-[13px] font-semibold text-[#222] text-left">
+                  {isFeatureEnabled
+                    ? "Enable Pre-Generation Bill Review?"
+                    : "Disable Property Bill Review?"}
+                </h2>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsFeatureEnabled((prev) => !prev);
-              }}
-              className={`
+                <p className="text-[10px] text-[#555] mt-1 leading-4 text-left">
+                  {isFeatureEnabled
+                    ? "Recurring invoices for this property will no longer go through the pre-generation review workflow."
+                    : `This will enable the pre-generation invoice review workflow for "${hostelData?.hostelName || "this property"}".`}
+                </p>
+
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFeatureStatusPopup(false)}
+                className="text-red-500 text-[14px] cursor-pointer"
+              >
+                ×
+              </button>
+
+            </div>
+
+
+            {/* Content */}
+            <div className="px-4 py-3">
+
+              {!isFeatureEnabled ? (
+                <div className="bg-[#F8F9FC] rounded-md p-3 text-left">
+
+                  <p className="text-[12px] text-[#333]">
+                    The property admin will be able to:
+                  </p>
+
+                  <ul className="mt-2 pl-4 list-disc space-y-1.5  text-[#555] text-[12px]">
+                    <li>Review recurring invoice calculations</li>
+                    <li>View all invoices before generation</li>
+                    <li>Select specific invoices to generate</li>
+                    <li>Generate all eligible invoices</li>
+                    <li>Review billing exceptions before generation</li>
+                  </ul>
+
+                </div>
+              ) : (
+                <div className="bg-[#F8F9FC] rounded-md p-3 text-left">
+
+                  <p className="text-[8px] text-[#555] leading-4">
+                    Disabling this feature does not affect previously generated
+                    invoices or existing billing records.
+                  </p>
+
+                </div>
+              )}
+
+
+              {/* SWITCH */}
+              <div className="flex items-center justify-between mt-4">
+
+                <span className="text-[10px] font-semibold text-[#333]">
+                  {isFeatureEnabled ? "Enabled" : "Disabled"}
+                </span>
+
+                <div className="flex items-center gap-2">
+
+                  <span className="text-[8px] text-[#555]">
+                    {isFeatureEnabled ? "On" : "Off"}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsFeatureEnabled((prev) => !prev);
+                    }}
+                    className={`
                 relative
                 w-[38px]
                 h-[21px]
@@ -7424,16 +7542,15 @@ const handleUpdateStatus = async () => {
                 transition-colors
                 duration-200
                 cursor-pointer
-                ${
-                  isFeatureEnabled
-                    ? "bg-[#168A16]"
-                    : "bg-[#C9CDD4]"
-                }
+                ${isFeatureEnabled
+                        ? "bg-[#168A16]"
+                        : "bg-[#C9CDD4]"
+                      }
               `}
-            >
+                  >
 
-              <span
-                className={`
+                    <span
+                      className={`
                   absolute
                   top-[2px]
                   w-[17px]
@@ -7443,30 +7560,29 @@ const handleUpdateStatus = async () => {
                   shadow-sm
                   transition-all
                   duration-200
-                  ${
-                    isFeatureEnabled
-                      ? "right-[2px]"
-                      : "left-[2px]"
-                  }
+                  ${isFeatureEnabled
+                          ? "right-[2px]"
+                          : "left-[2px]"
+                        }
                 `}
-              />
+                    />
 
-            </button>
+                  </button>
 
-          </div>
+                </div>
 
-        </div>
+              </div>
 
-      </div>
+            </div>
 
 
-    
-      <div className="bg-[#FAFAFA] px-4 py-3 flex justify-end gap-2">
 
-        <button
-          type="button"
-          onClick={() => setShowFeatureStatusPopup(false)}
-          className="
+            <div className="bg-[#FAFAFA] px-4 py-3 flex justify-end gap-2">
+
+              <button
+                type="button"
+                onClick={() => setShowFeatureStatusPopup(false)}
+                className="
             h-[30px]
             px-4
             border
@@ -7477,14 +7593,14 @@ const handleUpdateStatus = async () => {
             text-[#444]
             cursor-pointer
           "
-        >
-          Cancel
-        </button>
+              >
+                Cancel
+              </button>
 
-        <button
-          type="button"
-          onClick={handleFeatureStatusUpdate}
-          className="
+              <button
+                type="button"
+                onClick={handleFeatureStatusUpdate}
+                className="
             h-[30px]
             px-4
             rounded-md
@@ -7494,22 +7610,22 @@ const handleUpdateStatus = async () => {
             font-medium
             cursor-pointer
           "
+              >
+                Save
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+      )}
+      {showUpdateStatusModal && (
+        <div
+          className="fixed inset-0 z-[999999] bg-black/50"
+          onClick={() => setShowUpdateStatusModal(false)}
         >
-         Save
-        </button>
-
-      </div>
-
-    </div>
-  </div>
-)}
-{showUpdateStatusModal && (
-  <div
-    className="fixed inset-0 z-[999999] bg-black/50"
-    onClick={() => setShowUpdateStatusModal(false)}
-  >
-    <div
-      className="
+          <div
+            className="
         fixed
         top-4
         right-4
@@ -7522,18 +7638,18 @@ const handleUpdateStatus = async () => {
         flex
         flex-col
       "
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* HEADER */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
-        <h2 className="text-[16px] font-semibold text-[#222]">
-          Update Status
-        </h2>
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* HEADER */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
+              <h2 className="text-[16px] font-semibold text-[#222]">
+                Update Status
+              </h2>
 
-        <button
-          type="button"
-          onClick={() => setShowUpdateStatusModal(false)}
-          className="
+              <button
+                type="button"
+                onClick={() => setShowUpdateStatusModal(false)}
+                className="
             w-6
             h-6
             rounded-full
@@ -7547,44 +7663,44 @@ const handleUpdateStatus = async () => {
             cursor-pointer
             hover:bg-gray-100
           "
-        >
-          ×
-        </button>
-      </div>
-
-      {/* MAIN CONTENT */}
-      <div className="flex-1 overflow-y-auto px-5 py-4">
-
-        {/* PROPERTY INFO */}
-        <div className="bg-[#F8F9FB] px-3 py-3 rounded-sm mb-4">
-
-          <p className="text-[11px] font-semibold text-[#667085] mb-3 text-left">
-            PROPERTY INFO
-          </p>
-
-          <div className="space-y-2 text-[11px] text-left">
-
-            <div className="flex">
-              <span className="w-[115px] text-[#667085]">
-                ♙ Customer Name
-              </span>
-
-              <span className="font-semibold text-[#333]">
-                {hostelData?.owner?.fullName || "N/A"}
-              </span>
+              >
+                ×
+              </button>
             </div>
 
-            <div className="flex">
-              <span className="w-[115px] text-[#667085]">
-                ♧ Property Name
-              </span>
+            {/* MAIN CONTENT */}
+            <div className="flex-1 overflow-y-auto px-5 py-4">
 
-              <span className="font-semibold text-blue-600">
-               {hostelData?.hostelName || "N/A"}
-              </span>
-            </div>
+              {/* PROPERTY INFO */}
+              <div className="bg-[#F8F9FB] px-3 py-3 rounded-sm mb-4">
 
-            {/* <div className="flex">
+                <p className="text-[11px] font-semibold text-[#667085] mb-3 text-left">
+                  PROPERTY INFO
+                </p>
+
+                <div className="space-y-2 text-[11px] text-left">
+
+                  <div className="flex">
+                    <span className="w-[115px] text-[#667085]">
+                      ♙ Customer Name
+                    </span>
+
+                    <span className="font-semibold text-[#333]">
+                      {hostelData?.owner?.fullName || "N/A"}
+                    </span>
+                  </div>
+
+                  <div className="flex">
+                    <span className="w-[115px] text-[#667085]">
+                      ♧ Property Name
+                    </span>
+
+                    <span className="font-semibold text-blue-600">
+                      {hostelData?.hostelName || "N/A"}
+                    </span>
+                  </div>
+
+                  {/* <div className="flex">
               <span className="w-[115px] text-[#667085]">
                 ♧ Location
               </span>
@@ -7593,67 +7709,67 @@ const handleUpdateStatus = async () => {
                 {hostelData?.fullAddress || "N/A"}
               </span>
             </div> */}
-              <div className="flex">
-  <span className="w-[115px] shrink-0 text-[#667085]">
-    ♧ Location
-  </span>
+                  <div className="flex">
+                    <span className="w-[115px] shrink-0 text-[#667085]">
+                      ♧ Location
+                    </span>
 
-  <span
-    className="font-semibold text-[#333] w-[280px] truncate cursor-pointer"
-    title={hostelData?.fullAddress || "N/A"}
-  >
-    {hostelData?.fullAddress || "N/A"}
-  </span>
-</div>
+                    <span
+                      className="font-semibold text-[#333] w-[280px] truncate cursor-pointer"
+                      title={hostelData?.fullAddress || "N/A"}
+                    >
+                      {hostelData?.fullAddress || "N/A"}
+                    </span>
+                  </div>
 
-            <div className="flex">
-              <span className="w-[115px] text-[#667085]">
-                ♧ Mobile
-              </span>
+                  <div className="flex">
+                    <span className="w-[115px] text-[#667085]">
+                      ♧ Mobile
+                    </span>
 
-              <span className="font-semibold text-[#333]">
-                {hostelData?.mobile || "N/A"}
-              </span>
-            </div>
+                    <span className="font-semibold text-[#333]">
+                      {hostelData?.mobile || "N/A"}
+                    </span>
+                  </div>
 
-            <div className="flex">
-              <span className="w-[115px] text-[#667085]">
-                ◷ Current Status
-              </span>
+                  <div className="flex">
+                    <span className="w-[115px] text-[#667085]">
+                      ◷ Current Status
+                    </span>
 
-              <span className="font-semibold text-[#333]">
-                {latestdata?.latestStatus || "N/A"}
-              </span>
-            </div>
-            <div className="flex">
-              <span className="w-[115px] text-[#667085]">
-                ◷ Current Reason
-              </span>
+                    <span className="font-semibold text-[#333]">
+                      {latestdata?.latestStatus || "N/A"}
+                    </span>
+                  </div>
+                  <div className="flex">
+                    <span className="w-[115px] text-[#667085]">
+                      ◷ Current Reason
+                    </span>
 
-              <span className="font-semibold text-[#333]">
-                {latestdata?.latestReason || "N/A"}
-              </span>
-            </div>
+                    <span className="font-semibold text-[#333]">
+                      {latestdata?.latestReason || "N/A"}
+                    </span>
+                  </div>
 
-          </div>
-        </div>
+                </div>
+              </div>
 
-        {/* UPDATE STATUS */}
-     <div className="grid grid-cols-[145px_1fr] gap-3 items-start mb-4">
+              {/* UPDATE STATUS */}
+              <div className="grid grid-cols-[145px_1fr] gap-3 items-start mb-4">
 
-  <label className="text-[11px] text-[#333] pt-2 text-start whitespace-nowrap">
-    Update Status
-  </label>
+                <label className="text-[11px] text-[#333] pt-2 text-start whitespace-nowrap">
+                  Update Status
+                </label>
 
-  <div>
-    <select
-      value={updateStatus}
-      onChange={(e) => {
-        setUpdateStatus(e.target.value);
-        setUpdateReason("");
-        setStatusError("");
-      }}
-      className="
+                <div>
+                  <select
+                    value={updateStatus}
+                    onChange={(e) => {
+                      setUpdateStatus(e.target.value);
+                      setUpdateReason("");
+                      setStatusError("");
+                    }}
+                    className="
         w-full
         h-[42px]
         border
@@ -7666,45 +7782,45 @@ const handleUpdateStatus = async () => {
         focus:border-blue-500
         bg-white
       "
-    >
-      <option value="">Select Status</option>
+                  >
+                    <option value="">Select Status</option>
 
-      {followUpStatuses.map((status) => (
-        <option
-          key={status.key}
-          value={status.key}
-        >
-          {status.value}
-        </option>
-      ))}
-    </select>
+                    {followUpStatuses.map((status) => (
+                      <option
+                        key={status.key}
+                        value={status.key}
+                      >
+                        {status.value}
+                      </option>
+                    ))}
+                  </select>
 
-    {statusError && (
-      <ErrorMessage
-        message={statusError}
-        type="error"
-      />
-    )}
-  </div>
+                  {statusError && (
+                    <ErrorMessage
+                      message={statusError}
+                      type="error"
+                    />
+                  )}
+                </div>
 
-</div>
+              </div>
 
-     
-   <div className="grid grid-cols-[145px_1fr] gap-3 items-start mb-4">
 
-  <label className="text-[11px] text-[#333] pt-2 text-left">
-    Reason <span className="text-red-500">*</span>
-  </label>
+              <div className="grid grid-cols-[145px_1fr] gap-3 items-start mb-4">
 
-  <div>
-    <select
-      value={updateReason}
-      onChange={(e) => {
-        setUpdateReason(e.target.value);
-        setReasonError("");
-      }}
-      disabled={!updateStatus}
-      className="
+                <label className="text-[11px] text-[#333] pt-2 text-left">
+                  Reason <span className="text-red-500">*</span>
+                </label>
+
+                <div>
+                  <select
+                    value={updateReason}
+                    onChange={(e) => {
+                      setUpdateReason(e.target.value);
+                      setReasonError("");
+                    }}
+                    disabled={!updateStatus}
+                    className="
         w-full
         h-[42px]
         border
@@ -7719,43 +7835,43 @@ const handleUpdateStatus = async () => {
         disabled:bg-gray-100
         disabled:cursor-not-allowed
       "
-    >
-      <option value="">Select Reason</option>
+                  >
+                    <option value="">Select Reason</option>
 
-      {followUpStatuses
-        ?.find(
-          (status) => status?.key === updateStatus
-        )
-        ?.reasons?.map((reason) => (
-          <option
-            key={reason}
-            value={reason}
-          >
-            {reason}
-          </option>
-        ))}
-    </select>
+                    {followUpStatuses
+                      ?.find(
+                        (status) => status?.key === updateStatus
+                      )
+                      ?.reasons?.map((reason) => (
+                        <option
+                          key={reason}
+                          value={reason}
+                        >
+                          {reason}
+                        </option>
+                      ))}
+                  </select>
 
-    {reasonError && (
-      <ErrorMessage
-        message={reasonError}
-        type="error"
-      />
-    )}
-  </div>
+                  {reasonError && (
+                    <ErrorMessage
+                      message={reasonError}
+                      type="error"
+                    />
+                  )}
+                </div>
 
-</div>
+              </div>
 
-          
-<div className="grid grid-cols-[145px_1fr] gap-3 items-center mb-4">
 
-  <label className="text-[11px] text-[#333] text-left whitespace-nowrap">Additional Comments</label>
+              <div className="grid grid-cols-[145px_1fr] gap-3 items-center mb-4">
 
-  <textarea
-    value={additionalComments}
-    onChange={(e) => setAdditionalComments(e.target.value)}
-    placeholder="..."
-    className="
+                <label className="text-[11px] text-[#333] text-left whitespace-nowrap">Additional Comments</label>
+
+                <textarea
+                  value={additionalComments}
+                  onChange={(e) => setAdditionalComments(e.target.value)}
+                  placeholder="..."
+                  className="
       w-full
       h-[42px]
       border
@@ -7768,12 +7884,12 @@ const handleUpdateStatus = async () => {
       resize-none
       focus:border-blue-500
     "
-  />
+                />
 
-</div>
+              </div>
 
-        <div
-        className="
+              <div
+                className="
           border-t
           border-[#E5E7EB]
           px-5
@@ -7785,27 +7901,27 @@ const handleUpdateStatus = async () => {
           shrink-0
           bg-white
         "
-      >
+              >
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowUpdateStatusModal(false)
-          }
-          className="
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowUpdateStatusModal(false)
+                  }
+                  className="
             text-[12px]
             text-[#444]
             cursor-pointer
             hover:text-black
           "
-        >
-          Cancel
-        </button>
+                >
+                  Cancel
+                </button>
 
-        <button
-          onClick={handleUpdateStatus}
-          type="button"
-          className="
+                <button
+                  onClick={handleUpdateStatus}
+                  type="button"
+                  className="
             h-[36px]
             w-[122px]
             rounded-lg
@@ -7816,92 +7932,92 @@ const handleUpdateStatus = async () => {
             cursor-pointer
             hover:bg-[#1F45D8]
           "
-        >
-          Submit
-        </button>
+                >
+                  Submit
+                </button>
 
-      </div>
-        <div className="mt-5">
+              </div>
+              <div className="mt-5">
 
-          <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-2">
 
-            <h3 className="text-[14px] font-semibold text-[#222]">
-              Follow-Up History
-            </h3>
+                  <h3 className="text-[14px] font-semibold text-[#222]">
+                    Follow-Up History
+                  </h3>
 
-            <span className="text-[11px] text-[#6B7280]">
-              {followUpHistory.length} Records
-            </span>
+                  <span className="text-[11px] text-[#6B7280]">
+                    {followUpHistory.length} Records
+                  </span>
 
-          </div>
+                </div>
 
-          {/* FIXED HEIGHT HISTORY */}
-          <div className="h-[150px] overflow-y-auto pr-1 space-y-2">
+                {/* FIXED HEIGHT HISTORY */}
+                <div className="h-[150px] overflow-y-auto pr-1 space-y-2">
 
-            {followUpHistory.length > 0 ? (
+                  {followUpHistory.length > 0 ? (
 
-              followUpHistory.map((item, index) => (
+                    followUpHistory.map((item, index) => (
 
-                <div
-                  key={item.followUpId || index}
-                  className="
+                      <div
+                        key={item.followUpId || index}
+                        className="
                     border
                     border-[#E5E7EB]
                     rounded-xl
                     p-2.5
                     bg-white
                   "
-                >
+                      >
 
-                  {/* STATUS + DATE */}
-                  <div className="flex items-center justify-between mb-1">
+                        {/* STATUS + DATE */}
+                        <div className="flex items-center justify-between mb-1">
 
-                    <span className="text-[12px] font-semibold text-[#374151]">
-                      {item.status}
-                    </span>
+                          <span className="text-[12px] font-semibold text-[#374151]">
+                            {item.status}
+                          </span>
 
-                    <span className="text-[10px] text-[#6B7280]">
-                      {item.createdAtDate}{" "}
-                      {item.createdAtTime}
-                    </span>
+                          <span className="text-[10px] text-[#6B7280]">
+                            {item.createdAtDate}{" "}
+                            {item.createdAtTime}
+                          </span>
 
-                  </div>
+                        </div>
 
-                  {/* REASON */}
-                  <div className="text-[11px] text-[#6B7280] mb-1">
+                        {/* REASON */}
+                        <div className="text-[11px] text-[#6B7280] mb-1">
 
-                    <span className="font-medium text-[#374151]">
-                      Reason:
-                    </span>{" "}
+                          <span className="font-medium text-[#374151]">
+                            Reason:
+                          </span>{" "}
 
-                    {item.reason}
+                          {item.reason}
 
-                  </div>
+                        </div>
 
-                
-                  <div className="bg-[#F8F9FB] rounded-lg px-2 py-1.5 text-[11px] text-[#4B5563]">
-                    {item.comments || "No comments"}
-                  </div>
 
-                  {/* CREATED BY */}
-                  <div className="mt-1 text-[10px] text-[#6B7280]">
+                        <div className="bg-[#F8F9FB] rounded-lg px-2 py-1.5 text-[11px] text-[#4B5563]">
+                          {item.comments || "No comments"}
+                        </div>
 
-                    Created by:{" "}
+                        {/* CREATED BY */}
+                        <div className="mt-1 text-[10px] text-[#6B7280]">
 
-                    <span className="font-medium text-[#374151]">
-                      {item.createdBy}
-                    </span>
+                          Created by:{" "}
 
-                  </div>
+                          <span className="font-medium text-[#374151]">
+                            {item.createdBy}
+                          </span>
 
-                </div>
+                        </div>
 
-              ))
+                      </div>
 
-            ) : (
+                    ))
 
-              <div
-                className="
+                  ) : (
+
+                    <div
+                      className="
                   h-full
                   flex
                   items-center
@@ -7913,24 +8029,24 @@ const handleUpdateStatus = async () => {
                   border-[#D1D5DB]
                   rounded-xl
                 "
-              >
-                No follow-up history found
+                    >
+                      No follow-up history found
+                    </div>
+
+                  )}
+
+                </div>
+
               </div>
 
-            )}
+            </div>
+
+
+
 
           </div>
-
         </div>
-
-      </div>
-
-     
-     
-
-    </div>
-  </div>
-)}
+      )}
     </DashboardLayout>
   );
 };

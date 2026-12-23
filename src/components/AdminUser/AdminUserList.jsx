@@ -18,8 +18,8 @@ import { usePermission } from "../../Utils/permissionHelper";
 const IamAdminUser = () => {
   const navigate = useNavigate();
   const { getAdminDetails, loading, agents, getAllAgents, accessError, deactivateAgent, reactivateAgent, getAgentDetails, getAgentRoles, agentRoles, updateAdminRole, getAgentRoleDropdown } = useRole();
-const { canRead, canWrite, canUpdate, canDelete } =
-        usePermission("Admin");
+  const { canRead, canWrite, canUpdate, canDelete } =
+    usePermission("Admin");
   const [admin, setAdmin] = useState(null);
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(null);
@@ -42,6 +42,7 @@ const { canRead, canWrite, canUpdate, canDelete } =
   const [openRoleDropdown, setOpenRoleDropdown] = useState(false);
   const [roleOptions, setRoleOptions] = useState([]);
   const [initialLoading, setInitialLoading] = useState(true);
+ 
   const {
     adminRoleId,
     filterRoleId
@@ -79,47 +80,39 @@ const { canRead, canWrite, canUpdate, canDelete } =
       });
     }
   }, [filterRoleId]);
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setSearch(searchInput);
-  }, 500);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput);
+    }, 500);
 
-  return () => clearTimeout(timer);
-}, [searchInput]);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
-useEffect(() => {
-  const fetchData = async () => {
-    setInitialLoading(true);
+  useEffect(() => {
+    const fetchData = async () => {
+      setInitialLoading(true);
 
-    await getAllAgents({
-      name: search,
-      isActive: status === "ACTIVE",
-      roleId: roleId ? Number(roleId) : "",
-      page,
-      size: pageSize,
-    });
+      await getAllAgents({
+        name: search,
+        isActive: status === "ACTIVE",
+        roleId: roleId ? Number(roleId) : "",
+        page,
+        size: pageSize,
+      });
 
-    setInitialLoading(false);
-  };
+      setInitialLoading(false);
+    };
 
-  fetchData();
-}, [search, status, roleId, page, pageSize]);
+    fetchData();
+  }, [search, status, roleId, page, pageSize]);
 
-  // useEffect(() => {
-  //   getAllAgents({
-  //     name: search,
-  //     isActive: status === "ACTIVE",
-  //     roleId: roleId ? Number(roleId) : "",
-  //     page,
-  //     size: pageSize
-  //   });
-  // }, [search, status, roleId, page, pageSize]);
+  
 
 
   const filteredAgents = agents?.agentList || [];
   console.log("search", search);
-console.log("agents state", agents);
-console.log("filteredAgents", filteredAgents);
+  console.log("agents state", agents);
+  console.log("filteredAgents", filteredAgents);
 
   const adminList = Array.isArray(admin) ? admin : [admin];
   const handleDeactivate = async (agentId) => {
@@ -221,25 +214,25 @@ console.log("filteredAgents", filteredAgents);
     setShowReactivateModal(false);
   };
   const TableSkeleton = () => {
-  return (
-    <>
-      {[...Array(6)].map((_, i) => (
-        <tr
-          key={i}
-          className="border-b border-gray-200"
-        >
-          {[1, 2, 3, 4, 5].map((item) => (
-           <td className="px-4 py-3">
-  <div className="h-4 w-24 relative overflow-hidden rounded-md bg-gray-200">
-    <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/70 to-transparent"></div>
-  </div>
-</td>
-          ))}
-        </tr>
-      ))}
-    </>
-  );
-};
+    return (
+      <>
+        {[...Array(6)].map((_, i) => (
+          <tr
+            key={i}
+            className="border-b border-gray-200"
+          >
+            {[1, 2, 3, 4, 5].map((item) => (
+              <td className="px-4 py-3">
+                <div className="h-4 w-24 relative overflow-hidden rounded-md bg-gray-200">
+                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/70 to-transparent"></div>
+                </div>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </>
+    );
+  };
 
 
   return (
@@ -255,18 +248,18 @@ console.log("filteredAgents", filteredAgents);
         <div className="flex flex-col items-center justify-center h-[400px] gap-4">
 
           <img
-                                                                       src={LoginImg}
-                                                                       alt="Access Restricted"
-                                                                          className="w-[170px] sm:w-[140px] md:w-[150px] object-contain"
-                                                                     />
-                                                 
-                                                           <h1 className="mt-1 text-[24px]  font-semibold text-[#101828]">
-                                                           Permission Restricted !
-                                                         </h1>
-                                                 
-                                                         <p className="mt-1 text-sm md:text-base text-[#4A5565] max-w-md">
-                                                           Your permission is restricted for this module
-                                                         </p>
+            src={LoginImg}
+            alt="Access Restricted"
+            className="w-[170px] sm:w-[140px] md:w-[150px] object-contain"
+          />
+
+          <h1 className="mt-1 text-[24px]  font-semibold text-[#101828]">
+            Permission Restricted !
+          </h1>
+
+          <p className="mt-1 text-sm md:text-base text-[#4A5565] max-w-md">
+            Your permission is restricted for this module
+          </p>
 
         </div>
 
@@ -280,44 +273,26 @@ console.log("filteredAgents", filteredAgents);
               </h2>
 
               <div className="flex flex-col items-center lg:flex-row lg:items-center gap-3">
-                {/* <button className="flex items-center gap-2 bg-[#1E45E10D] text-blue-600 text-sm font-medium px-3 py-2 rounded-2xl hover:underline w-full sm:w-auto justify-center">
-                  <img
-                    src={Frame}
-                    alt="Frame"
-                    className="w-6 h-6 object-contain"
-                  />
 
-                  Recent Activity
-                </button> */}
+                <button
+                  disabled={!canWrite}
+                  onClick={() => {
+                    if (!canWrite) return;
 
-                {/* <button className="flex items-center gap-2 text-blue-600 text-sm px-4 py-2 rounded-lg  transition w-full sm:w-auto justify-center cursor-pointer"
-                  onClick={() => setOpen(true)}>
+                    setOpen(true);
+                  }}
+                  className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg transition w-full sm:w-auto justify-center ${canWrite
+                      ? "text-blue-600 cursor-pointer"
+                      : "text-gray-400 cursor-not-allowed"
+                    }`}
+                >
                   <img
                     src={Add}
                     alt="Add"
-                    className="w-6 h-6 object-contain"
-                  /> Add Admin User
-                </button> */}
-                <button
-  disabled={!canWrite}
-  onClick={() => {
-    if (!canWrite) return;
-
-    setOpen(true);
-  }}
-  className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg transition w-full sm:w-auto justify-center ${
-    canWrite
-      ? "text-blue-600 cursor-pointer"
-      : "text-gray-400 cursor-not-allowed"
-  }`}
->
-  <img
-    src={Add}
-    alt="Add"
-    className={`w-6 h-6 object-contain ${!canWrite ? "opacity-40" : ""}`}
-  />
-  Add Admin User
-</button>
+                    className={`w-6 h-6 object-contain ${!canWrite ? "opacity-40" : ""}`}
+                  />
+                  Add Admin User
+                </button>
               </div>
 
             </div>
@@ -347,43 +322,63 @@ console.log("filteredAgents", filteredAgents);
 
 
 
-                <div className="relative w-full md:w-auto">
-                  <select
-                    value={roleId}
-                    onChange={(e) => {
-                      setRoleId(e.target.value);
-                      setPage(1);
-                    }}
-                    className="appearance-none border border-gray-200 rounded-lg px-4 py-2 text-sm bg-white-common w-full md:w-auto"
-                  >
-                    <option value="">All Roles</option>
+                <div className="relative w-full md:w-[200px]">
 
-                    {roleOptions?.map((role) => (
-                      <option
-                        key={role.roleId}
-                        value={role.roleId}
-                      >
-                        {role.roleName}
-                      </option>
-                    ))}
-                  </select>
+  <button
+    type="button"
+    onClick={() => setOpenRoleDropdown(!openRoleDropdown)}
+    className="w-full h-[42px] border border-gray-200 rounded-lg px-4 text-sm bg-white flex items-center justify-between"
+  >
+    <span>
+      {roleOptions?.find((role) => String(role.roleId) === String(roleId))?.roleName || "All Roles"}
+    </span>
 
-                  <img
-                    src={DownArrow}
-                    alt="down"
-                    className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4"
-                  />
-                </div>
+    <img src={DownArrow} alt="down" className="w-4 h-4" />
+  </button>
+
+  {openRoleDropdown && (
+    <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-[180px] overflow-y-auto">
+
+      <button
+        type="button"
+        onClick={() => {
+          setRoleId("");
+          setPage(1);
+          setOpenRoleDropdown(false);
+        }}
+        className="w-full px-4 py-2.5 text-sm text-left hover:bg-blue-50"
+      >
+        All Roles
+      </button>
+
+      {roleOptions?.map((role) => (
+        <button
+          key={role.roleId}
+          type="button"
+          onClick={() => {
+            setRoleId(role.roleId);
+            setPage(1);
+            setOpenRoleDropdown(false);
+          }}
+          className="w-full px-4 py-2.5 text-sm text-left hover:bg-blue-50"
+        >
+          {role.roleName}
+        </button>
+      ))}
+
+    </div>
+  )}
+</div>
 
               </div>
               <div className="relative w-full md:w-64">
                 <input
                   type="text"
                   value={searchInput}
-  onChange={(e) => {
-    setSearchInput(e.target.value);
-    setPage(1);
-  }}
+                  onChange={(e) => {
+                    setSearchInput(e.target.value);
+                    setPage(1);
+                  }}
                   placeholder="Search by name..."
                   className="w-full border border-gray-200 rounded-lg pl-4 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -440,56 +435,46 @@ console.log("filteredAgents", filteredAgents);
                     </thead>
 
                     <tbody>
-                     {(loading || initialLoading) ? (
+                      {(loading || initialLoading) ? (
                         <TableSkeleton />
                       ) :
                         filteredAgents?.length > 0 ? (
                           filteredAgents.map((user, index) => (
-                            
+
                             <tr
-  key={user.agentId}
-  className={`
+                              key={user.agentId}
+                              className={`
     border-b last:border-0 border-gray-300
 
-    ${
-      user?.isLoggedInUser
-        ? "bg-blue-50"
-        : "hover:bg-gray-50"
-    }
+    ${user?.isLoggedInUser
+                                  ? "bg-blue-50"
+                                  : "hover:bg-gray-50"
+                                }
   `}
->
+                            >
 
 
-                              {/* <td
+
+                              <td
                                 onClick={() => navigate(`/iam-user/${user.agentId}`)}
-                                className="px-4 py-2 text-left font-semibold text-xs whitespace-nowrap text-blue-700 cursor-pointer hover:underline"
+                                className="px-4 py-2 text-left font-semibold text-xs text-blue-700 cursor-pointer hover:underline"
                               >
-                                {user?.fullName || "N/A"}
+                                <div
+                                  className="w-[180px] truncate"
+                                  title={user?.fullName || "N/A"}
+                                >
+                                  {user?.fullName || "N/A"}
+                                </div>
                               </td>
 
-                              <td className="px-2 py-2 text-left font-semibold text-xs whitespace-nowrap">
-                                {user?.email}
-                              </td> */}
-                              <td
-  onClick={() => navigate(`/iam-user/${user.agentId}`)}
-  className="px-4 py-2 text-left font-semibold text-xs text-blue-700 cursor-pointer hover:underline"
->
-  <div
-    className="w-[180px] truncate"
-    title={user?.fullName || "N/A"}
-  >
-    {user?.fullName || "N/A"}
-  </div>
-</td>
-
-<td className="px-2 py-2 text-left font-semibold text-xs">
-  <div
-    className="w-[180px] truncate"
-    title={user?.email || "N/A"}
-  >
-    {user?.email || "N/A"}
-  </div>
-</td>
+                              <td className="px-2 py-2 text-left font-semibold text-xs">
+                                <div
+                                  className="w-[180px] truncate"
+                                  title={user?.email || "N/A"}
+                                >
+                                  {user?.email || "N/A"}
+                                </div>
+                              </td>
 
                               <td className="px-2 py-2 text-left font-semibold text-xs whitespace-nowrap">
                                 {user?.roleName || "N/A"}
@@ -507,108 +492,106 @@ console.log("filteredAgents", filteredAgents);
 
                               <td className="px-1 py-2 relative">
                                 {!user?.isLoggedInUser && (
-                                <span
-                                  className="cursor-pointer"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
+                                  <span
+                                    className="cursor-pointer"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
 
-                                    const rect = e.currentTarget.getBoundingClientRect();
-                                    const spaceBelow = window.innerHeight - rect.bottom;
-                                    const dropdownHeight = 120;
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      const spaceBelow = window.innerHeight - rect.bottom;
+                                      const dropdownHeight = 120;
 
-                                    const openUp = spaceBelow < dropdownHeight;
+                                      const openUp = spaceBelow < dropdownHeight;
 
-                                    setDropdownPosition({
-                                      top: openUp
-                                        ? rect.top + window.scrollY - dropdownHeight
-                                        : rect.bottom + window.scrollY,
-                                      left: rect.right - 140
-                                    });
+                                      setDropdownPosition({
+                                        top: openUp
+                                          ? rect.top + window.scrollY - dropdownHeight
+                                          : rect.bottom + window.scrollY,
+                                        left: rect.right - 140
+                                      });
 
-                                    setMenuOpen(menuOpen === user.agentId ? null : user.agentId);
-                                  }}
-                                >
-                                  ⋮
-                                </span>
-                                )}
-                                {/* {menuOpen === user.agentId && ( */}
-                                  {!user?.isLoggedInUser &&
-    menuOpen === user.agentId && (
-                                  <div
-                                    className="fixed w-36 bg-white-common border rounded-lg shadow-lg z-[9999]"
-                                    style={{
-                                      top: dropdownPosition.top,
-                                      left: dropdownPosition.left
+                                      setMenuOpen(menuOpen === user.agentId ? null : user.agentId);
                                     }}
                                   >
-
-
-                                    {status !== "INACTIVE" ? (
-                                      // <button
-                                      //   onClick={() => {
-                                      //     setSelectedUser(user);
-                                      //     setConfirmOpen(true);
-                                      //     setMenuOpen(null);
-                                      //   }}
-                                      //   className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
-                                      // >
-                                      //   Deactivate
-                                      // </button>
-                                      <button
-  disabled={!canUpdate}
-  onClick={() => {
-    if (!canUpdate) return;
-
-    setSelectedUser(user);
-    setConfirmOpen(true);
-    setMenuOpen(null);
-  }}
-  className={`w-full text-left px-4 py-2 text-sm ${
-    canUpdate
-      ? "hover:bg-gray-100 cursor-pointer"
-      : "text-gray-400 cursor-not-allowed"
-  }`}
->
-  Deactivate
-</button>
-                                    ) : (
-
-
-                                      // <button
-                                      //   onClick={() => {
-                                      //     setSelectedUser(user);
-                                      //     setShowReactivateModal(true);
-                                      //     setMenuOpen(null);
-                                      //   }}
-                                      //   className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-green-600"
-                                      // >
-                                      //   Reactivate
-                                      // </button>
-                                      <button
-  disabled={!canUpdate}
-  onClick={() => {
-    if (!canUpdate) return;
-
-    setSelectedUser(user);
-    setShowReactivateModal(true);
-    setMenuOpen(null);
-  }}
-  className={`w-full text-left px-4 py-2 text-sm ${
-    canUpdate
-      ? "text-green-600 hover:bg-gray-100 cursor-pointer"
-      : "text-gray-400 cursor-not-allowed"
-  }`}
->
-  Reactivate
-</button>
-                                    )}
-                                    <button
-                                      onClick={() => handleOpenDetails(user)}
-                                      className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-green-600 cursor-pointer"
+                                    ⋮
+                                  </span>
+                                )}
+                                {/* {menuOpen === user.agentId && ( */}
+                                {!user?.isLoggedInUser &&
+                                  menuOpen === user.agentId && (
+                                    <div
+                                      className="fixed w-36 bg-white-common border rounded-lg shadow-lg z-[9999]"
+                                      style={{
+                                        top: dropdownPosition.top,
+                                        left: dropdownPosition.left
+                                      }}
                                     >
-                                      View Details
-                                    </button>
-                                    {/* <button
+
+
+                                      {status !== "INACTIVE" ? (
+                                        // <button
+                                        //   onClick={() => {
+                                        //     setSelectedUser(user);
+                                        //     setConfirmOpen(true);
+                                        //     setMenuOpen(null);
+                                        //   }}
+                                        //   className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                                        // >
+                                        //   Deactivate
+                                        // </button>
+                                        <button
+                                          disabled={!canUpdate}
+                                          onClick={() => {
+                                            if (!canUpdate) return;
+
+                                            setSelectedUser(user);
+                                            setConfirmOpen(true);
+                                            setMenuOpen(null);
+                                          }}
+                                          className={`w-full text-left px-4 py-2 text-sm ${canUpdate
+                                              ? "hover:bg-gray-100 cursor-pointer"
+                                              : "text-gray-400 cursor-not-allowed"
+                                            }`}
+                                        >
+                                          Deactivate
+                                        </button>
+                                      ) : (
+
+
+                                        // <button
+                                        //   onClick={() => {
+                                        //     setSelectedUser(user);
+                                        //     setShowReactivateModal(true);
+                                        //     setMenuOpen(null);
+                                        //   }}
+                                        //   className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-green-600"
+                                        // >
+                                        //   Reactivate
+                                        // </button>
+                                        <button
+                                          disabled={!canUpdate}
+                                          onClick={() => {
+                                            if (!canUpdate) return;
+
+                                            setSelectedUser(user);
+                                            setShowReactivateModal(true);
+                                            setMenuOpen(null);
+                                          }}
+                                          className={`w-full text-left px-4 py-2 text-sm ${canUpdate
+                                              ? "text-green-600 hover:bg-gray-100 cursor-pointer"
+                                              : "text-gray-400 cursor-not-allowed"
+                                            }`}
+                                        >
+                                          Reactivate
+                                        </button>
+                                      )}
+                                      <button
+                                        onClick={() => handleOpenDetails(user)}
+                                        className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-green-600 cursor-pointer"
+                                      >
+                                        View Details
+                                      </button>
+                                      {/* <button
                                       onClick={() => {
                                         setSelectedUser(user);
                                         setSelectedRoleId(user.roleId);
@@ -619,29 +602,28 @@ console.log("filteredAgents", filteredAgents);
                                     >
                                       Edit
                                     </button> */}
-                                    <button
-  disabled={!canUpdate}
-  onClick={() => {
-    if (!canUpdate) return;
+                                      <button
+                                        disabled={!canUpdate}
+                                        onClick={() => {
+                                          if (!canUpdate) return;
 
-    setSelectedUser(user);
-    setSelectedRoleId(user.roleId);
-    setShowEditModal(true);
-    setMenuOpen(null);
-  }}
-  className={`w-full text-left px-4 py-2 text-sm ${
-    canUpdate
-      ? "hover:bg-gray-100 cursor-pointer"
-      : "text-gray-400 cursor-not-allowed"
-  }`}
->
-  Edit
-</button>
+                                          setSelectedUser(user);
+                                          setSelectedRoleId(user.roleId);
+                                          setShowEditModal(true);
+                                          setMenuOpen(null);
+                                        }}
+                                        className={`w-full text-left px-4 py-2 text-sm ${canUpdate
+                                            ? "hover:bg-gray-100 cursor-pointer"
+                                            : "text-gray-400 cursor-not-allowed"
+                                          }`}
+                                      >
+                                        Edit
+                                      </button>
 
 
-                                  </div>
+                                    </div>
 
-                                )}
+                                  )}
                               </td>
                             </tr>
                           ))
@@ -676,23 +658,23 @@ console.log("filteredAgents", filteredAgents);
 
 
                   <select
-  value={agents?.pageSize || 10}
-  onChange={(e) => {
-    const newSize = Number(e.target.value);
+                    value={agents?.pageSize || 10}
+                    onChange={(e) => {
+                      const newSize = Number(e.target.value);
 
-    setPage(1);
-    setPageSize(newSize);
+                      setPage(1);
+                      setPageSize(newSize);
 
-    getAllAgents({
-      name: search,
-      isActive: status === "ACTIVE",
-      roleId: roleId ? Number(roleId) : "",
-      page: 1,
-      size: newSize
-    });
-  }}
-  className="border rounded-md px-2 py-1 text-sm"
->
+                      getAllAgents({
+                        name: search,
+                        isActive: status === "ACTIVE",
+                        roleId: roleId ? Number(roleId) : "",
+                        page: 1,
+                        size: newSize
+                      });
+                    }}
+                    className="border rounded-md px-2 py-1 text-sm"
+                  >
                     <option value={10}>10</option>
                     <option value={20}>20</option>
                     <option value={50}>50</option>
@@ -717,9 +699,9 @@ console.log("filteredAgents", filteredAgents);
                   <div className="w-12 h-10 border border-black rounded-xl flex items-center justify-center text-sm font-medium">
                     {page}
                   </div>
-         <span className="text-textDark/60 text-cardTitle">
-  {page} - {agents?.totalPages}
-</span>
+                  <span className="text-textDark/60 text-cardTitle">
+                    {page} - {agents?.totalPages}
+                  </span>
 
                   <button
                     disabled={page >= agents?.totalPages}
@@ -957,35 +939,35 @@ console.log("filteredAgents", filteredAgents);
               </div>
             )} */}
             {showDetailsModal && (
-  <div className="fixed inset-0 z-[9999] flex items-center justify-center">
+              <div className="fixed inset-0 z-[9999] flex items-center justify-center">
 
-   
-    <div
-      className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-      onClick={() => setShowDetailsModal(false)}
-    />
 
-   
-    <div
-      className="relative bg-white-common rounded-2xl shadow-2xl w-[520px] max-h-[90vh] flex flex-col z-[10000]"
-      onClick={(e) => e.stopPropagation()}
-    >
+                <div
+                  className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                  onClick={() => setShowDetailsModal(false)}
+                />
 
-      
-      <div className="shrink-0 flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-t-2xl">
-        <h2 className="text-lg font-semibold">Agent Details</h2>
 
-        <button
-          onClick={() => setShowDetailsModal(false)}
-          className="hover:text-gray-200 cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
+                <div
+                  className="relative bg-white-common rounded-2xl shadow-2xl w-[520px] max-h-[90vh] flex flex-col z-[10000]"
+                  onClick={(e) => e.stopPropagation()}
+                >
 
-      
-      <div
-        className="
+
+                  <div className="shrink-0 flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-t-2xl">
+                    <h2 className="text-lg font-semibold">Agent Details</h2>
+
+                    <button
+                      onClick={() => setShowDetailsModal(false)}
+                      className="hover:text-gray-200 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+
+                  <div
+                    className="
           flex-1
           overflow-y-auto
           p-6
@@ -1005,81 +987,81 @@ console.log("filteredAgents", filteredAgents);
           [scrollbar-width:thin]
           [scrollbar-color:#bfd3ff_transparent]
         "
-      >
+                  >
 
-        
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg shadow-md">
-            {agentDetails?.initials || "NA"}
-          </div>
 
-          <div>
-            <p className="font-semibold text-lg text-gray-900 text-left">
-              {agentDetails?.fullName}
-            </p>
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                        {agentDetails?.initials || "NA"}
+                      </div>
 
-            <p className="text-xs text-gray-500 text-left">
-              {agentDetails?.roleName}
-            </p>
-          </div>
-        </div>
+                      <div>
+                        <p className="font-semibold text-lg text-gray-900 text-left">
+                          {agentDetails?.fullName}
+                        </p>
 
-        
-        <div className="grid grid-cols-2 gap-4 text-sm mb-6">
+                        <p className="text-xs text-gray-500 text-left">
+                          {agentDetails?.roleName}
+                        </p>
+                      </div>
+                    </div>
 
-          {/* <div className="bg-blue-50 rounded-xl p-3">
+
+                    <div className="grid grid-cols-2 gap-4 text-sm mb-6">
+
+                      {/* <div className="bg-blue-50 rounded-xl p-3">
             <p className="text-blue-400 text-xs mb-1 text-left">Email</p>
             <p className="font-medium text-gray-800 text-left">
               {agentDetails?.email || "-"}
             </p>
           </div> */}
-          <div className="bg-blue-50 rounded-xl p-3">
-  <p className="text-blue-400 text-xs mb-1 text-left">
-    Email
-  </p>
+                      <div className="bg-blue-50 rounded-xl p-3">
+                        <p className="text-blue-400 text-xs mb-1 text-left">
+                          Email
+                        </p>
 
-  <p
-    className="w-[180px] truncate font-medium text-gray-800 text-left"
-    title={agentDetails?.email || "-"}
-  >
-    {agentDetails?.email || "-"}
-  </p>
-</div>
+                        <p
+                          className="w-[180px] truncate font-medium text-gray-800 text-left"
+                          title={agentDetails?.email || "-"}
+                        >
+                          {agentDetails?.email || "-"}
+                        </p>
+                      </div>
 
-          <div className="bg-purple-50 rounded-xl p-3">
-            <p className="text-purple-400 text-xs mb-1 text-left">Mobile</p>
-            <p className="font-medium text-gray-800 text-left">
-              {agentDetails?.mobile || "-"}
-            </p>
-          </div>
+                      <div className="bg-purple-50 rounded-xl p-3">
+                        <p className="text-purple-400 text-xs mb-1 text-left">Mobile</p>
+                        <p className="font-medium text-gray-800 text-left">
+                          {agentDetails?.mobile || "-"}
+                        </p>
+                      </div>
 
-          <div className="bg-green-50 rounded-xl p-3">
-            <p className="text-green-500 text-xs mb-1 text-left">Created By</p>
-            <p className="font-medium text-gray-800 text-left">
-              {agentDetails?.createdBy || "-"}
-            </p>
-          </div>
+                      <div className="bg-green-50 rounded-xl p-3">
+                        <p className="text-green-500 text-xs mb-1 text-left">Created By</p>
+                        <p className="font-medium text-gray-800 text-left">
+                          {agentDetails?.createdBy || "-"}
+                        </p>
+                      </div>
 
-          <div className="bg-orange-50 rounded-xl p-3">
-            <p className="text-orange-400 text-xs mb-1 text-left">Created Date</p>
-            <p className="font-medium text-gray-800 text-left">
-              {agentDetails?.createdAtDate}
-              <span className="text-gray-400 text-xs ml-1">
-                {agentDetails?.createdAtTime}
-              </span>
-            </p>
-          </div>
+                      <div className="bg-orange-50 rounded-xl p-3">
+                        <p className="text-orange-400 text-xs mb-1 text-left">Created Date</p>
+                        <p className="font-medium text-gray-800 text-left">
+                          {agentDetails?.createdAtDate}
+                          <span className="text-gray-400 text-xs ml-1">
+                            {agentDetails?.createdAtTime}
+                          </span>
+                        </p>
+                      </div>
 
-        </div>
+                    </div>
 
-        
-        <div>
-          <h3 className="font-semibold mb-3 text-gray-800 text-left">
-            Recent Activities
-          </h3>
 
-         <div
-  className="
+                    <div>
+                      <h3 className="font-semibold mb-3 text-gray-800 text-left">
+                        Recent Activities
+                      </h3>
+
+                      <div
+                        className="
     h-[280px]
     overflow-y-auto
     space-y-3
@@ -1091,55 +1073,55 @@ console.log("filteredAgents", filteredAgents);
     [&::-webkit-scrollbar-thumb]:rounded-full
     [&::-webkit-scrollbar-thumb:hover]:bg-[#94a3b8]
   "
->
-  {agentDetails?.agentActivities?.length > 0 ? (
-    agentDetails.agentActivities.map((activity, index) => (
-      <div
-        key={index}
-        className="bg-gray-50 border-l-4 border-blue-500 rounded-lg p-3 flex justify-between items-center hover:shadow-sm transition"
-      >
-        <div>
-          <p className="font-medium text-sm text-gray-800">
-            {activity.activityType}
-          </p>
+                      >
+                        {agentDetails?.agentActivities?.length > 0 ? (
+                          agentDetails.agentActivities.map((activity, index) => (
+                            <div
+                              key={index}
+                              className="bg-gray-50 border-l-4 border-blue-500 rounded-lg p-3 flex justify-between items-center hover:shadow-sm transition"
+                            >
+                              <div>
+                                <p className="font-medium text-sm text-gray-800">
+                                  {activity.activityType}
+                                </p>
 
-          <p className="text-xs text-gray-500">
-            {activity.description}
-          </p>
-        </div>
+                                <p className="text-xs text-gray-500">
+                                  {activity.description}
+                                </p>
+                              </div>
 
-        <div className="text-xs text-gray-400 text-right">
-          <p>{activity.createdAtDate}</p>
-          <p>{activity.createdAtTime}</p>
-        </div>
-      </div>
-    ))
-  ) : (
-    <p className="text-gray-400 text-sm text-center py-6">
-      No activities found
-    </p>
-  )}
-</div>
-        </div>
+                              <div className="text-xs text-gray-400 text-right">
+                                <p>{activity.createdAtDate}</p>
+                                <p>{activity.createdAtTime}</p>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-gray-400 text-sm text-center py-6">
+                            No activities found
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
-      </div>
+                  </div>
 
-     
 
-      <div className="shrink-0 px-6 py-4 border-t bg-white-common rounded-b-2xl">
-        <div className="text-right">
-          <button
-            onClick={() => setShowDetailsModal(false)}
-            className="px-5 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg text-sm"
-          >
-            Close
-          </button>
-        </div>
-      </div>
 
-    </div>
-  </div>
-)}
+                  <div className="shrink-0 px-6 py-4 border-t bg-white-common rounded-b-2xl">
+                    <div className="text-right">
+                      <button
+                        onClick={() => setShowDetailsModal(false)}
+                        className="px-5 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg text-sm"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
           </div>
           <AddAdmin isOpen={open} onClose={() => setOpen(false)} refreshList={() =>
             getAllAgents({

@@ -6,9 +6,14 @@ import Occupied from "../../assets/occupiedBed.png";
 import EmptyBed from "../../assets/empty_bed.png";
 import Notice from "../../assets/overdueimg.png";
 import Toast from "../SuccessModal/ToastDesign";
+import Message from "../../assets/message-2.png";
+import { DatePicker } from "antd";
+import dayjs from "dayjs";
+import Edit from "../../assets/pencil.png";
 
 const StayInfoScreen = () => {
-    const { getHostelBedInfo, updateBedCurrentStatus } = useDashboard();
+    const { getHostelBedInfo, updateBedCurrentStatus, getBedDetails } = useDashboard();
+    const { RangePicker } = DatePicker;
     const [hostels, setHostels] = useState([]);
     const [selectedHostel, setSelectedHostel] = useState(null);
     const [selectedFloor, setSelectedFloor] = useState(null);
@@ -21,12 +26,66 @@ const StayInfoScreen = () => {
     const [showBedConfirm, setShowBedConfirm] = useState(false);
     const [selectedBed, setSelectedBed] = useState(null);
     const [updatingBed, setUpdatingBed] = useState(false);
-     const [modalType, setModalType] = useState("success");
-      const [showSuccess, setShowSuccess] = useState(false);
-      const [message, setMessage] = useState("");
-    const handleBedClick = (bed) => {
+    const [modalType, setModalType] = useState("success");
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [message, setMessage] = useState("");
+    const [showBedDetails, setShowBedDetails] = useState(false);
+    const [activeBedTab, setActiveBedTab] = useState("overview");
+    const [selectedRoom, setSelectedRoom] = useState(null);
+    const [bedDetails, setBedDetails] = useState(null);
+    const [bedActivity, setBedActivity] = useState([]);
+    const [bedDateFilter, setBedDateFilter] = useState("THIS_MONTH");
+    const [bedDetailsLoading, setBedDetailsLoading] = useState(false);
+    const [dateFilters, setDateFilters] = useState([]);
+    const [dateRange, setDateRange] = useState(null);
+    const [startDate, setStartDate] = useState(null);
+    const [endDate, setEndDate] = useState(null);
+    const [customerDetails, setCustomerDetails] = useState({})
+    const [selectedStatus, setSelectedStatus] = useState("");
+
+
+    const [bedInfoDetails, setBedInfoDetails] = useState(null);
+
+    console.log("customerDetails", selectedBed)
+
+
+    const handleBedClick = async (bed, room) => {
         setSelectedBed(bed);
-        setShowBedConfirm(true);
+        setSelectedRoom(room);
+        setActiveBedTab("overview");
+        setShowBedDetails(true);
+
+        await fetchBedDetails(bed.bedId, "THIS_MONTH");
+    };
+
+    const fetchBedDetails = async (
+        bedId,
+        dateFilter = bedDateFilter,
+        start = "",
+        end = ""
+    ) => {
+        try {
+            setBedDetailsLoading(true);
+
+            const res = await getBedDetails(
+                bedId,
+                dateFilter,
+                start,
+                end
+            );
+
+            if (res?.success) {
+                setBedDetails(res.data);
+                setDateFilters(res.data?.dateFilters || []);
+                setBedActivity(res.data?.bedInfo?.bedActivities || []);
+                setBedInfoDetails(res.data?.bedInfo)
+                setCustomerDetails(res.data?.bedInfo?.customer || null);
+            }
+        } catch (error) {
+            console.log("Bed Details Fetch Error:", error);
+        } finally {
+            setBedDetailsLoading(false);
+        }
     };
 
     const fetchBeds = async (
@@ -151,80 +210,95 @@ const StayInfoScreen = () => {
         setSelectedHostel(null);
         setSelectedFloor(null);
     };
-    const handleConfirmBedStatus = async () => {
-        if (!selectedBed?.bedId) return;
+    const handleCloseBedDetails = () => {
+        setShowBedDetails(false);
 
-        try {
-            setUpdatingBed(true);
+        // Reset filter
+        setBedDateFilter("THIS_MONTH");
+        setDateRange(null);
 
-            const payload = {
-                status: "OCCUPIED",
-            };
+        // Reset details
+        setBedDetails(null);
+        setBedActivity([]);
+        setDateFilters([]);
+        setCustomerDetails({});
+        setBedInfoDetails(null);
+    };
+   const handleConfirmBedStatus = async () => {
+    if (!selectedBed?.bedId || !selectedStatus) return;
 
-            const res = await updateBedCurrentStatus(
-                selectedBed.bedId,
-                payload
-            );
+    try {
+        setUpdatingBed(true);
 
-            if (res?.success) {
+        const payload = {
+            status: selectedStatus,
+        };
+
+        const res = await updateBedCurrentStatus(
+            selectedBed.bedId,
+            payload
+        );
+
+        if (res?.success) {
+            setShowBedConfirm(false);
+
+            // Update selected bed status in drawer
+            setSelectedBed((prev) => ({
+                ...prev,
+                currentStatus: selectedStatus,
+            }));
+
+            // Refresh bed list
+            await fetchBeds(page, pageSize, search);
+
+            // Refresh bed details
+            await fetchBedDetails(selectedBed.bedId, bedDateFilter);
+
+            setModalType("success");
+            setMessage(res?.data || "Bed status updated successfully");
+            setShowSuccess(true);
+
+               setTimeout(() => {
+                    setShowSuccess(false);
 
 
-                setShowBedConfirm(false);
-                setSelectedBed(null);
+                }, 800);
+        } else {
+            setModalType("error");
+            setMessage(res?.message || "Unable to update bed status");
+            setShowSuccess(true);
+               setTimeout(() => {
+                    setShowSuccess(false);
 
-                await fetchBeds(page, pageSize, search);
-                 setModalType("success");
-      setMessage(res?.data);
-      setShowSuccess(true);
 
-      setTimeout(() => {
-        setShowSuccess(false);
-       
-
-      }, 800);
-
-            } else {
-               setModalType("error");
-      setMessage(res?.message);
-      setShowSuccess(true);
-
-      setTimeout(() => {
-        setShowSuccess(false);
-       
-
-      }, 800);
-            }
-
-        } catch (error) {
+                }, 800);
+        }
+    } catch (error) {
         console.log("Bed status update error:", error);
 
-        const message =
-            error?.response?.status === 500
-                ? "Internal Server Error"
-                : error?.response?.data?.message ||
-                  error?.message ||
-                  "Something went wrong";
-
         setModalType("error");
-        setMessage(message);
+        setMessage(
+            error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong"
+        );
         setShowSuccess(true);
-
-        setTimeout(() => {
-            setShowSuccess(false);
-        }, 800);
+         setTimeout(() => {
+                setShowSuccess(false);
+            }, 800);
     } finally {
         setUpdatingBed(false);
     }
-    };
+};
 
     return (
         <DashboardLayout>
             <Toast
-        show={showSuccess}
-        message={message}
-        type={modalType}
+                show={showSuccess}
+                message={message}
+                type={modalType}
 
-      />
+            />
             <div className="min-h-screen  p-5">
 
 
@@ -620,7 +694,7 @@ const StayInfoScreen = () => {
 
 
                                 <span className="text-[13px] text-gray-500 whitespace-nowrap">
-                                   {page} - {totalPages}
+                                    {page} - {totalPages}
                                 </span>
 
 
@@ -719,15 +793,15 @@ const StayInfoScreen = () => {
                                     label="Occupied"
                                 />
 
-                                <StatusLegend
+                                {/* <StatusLegend
                                     color="bg-[#315CEC]"
                                     label="Reserved"
-                                />
+                                /> */}
 
-                                <StatusLegend
+                                {/* <StatusLegend
                                     color="bg-[#F59E0B]"
                                     label="Overdue"
-                                />
+                                /> */}
 
                                 <StatusLegend
                                     color="bg-[#EF4444]"
@@ -1088,6 +1162,320 @@ const StayInfoScreen = () => {
 
                 </div>
             )}
+
+            {showBedDetails && selectedBed && (
+                <div className="fixed inset-0 z-[999]">
+
+
+                    <div
+                        className="absolute inset-0 bg-black/50"
+                        onClick={handleCloseBedDetails}
+                    />
+
+
+                    <div
+                        className="absolute right-4 top-4 bottom-4
+  w-[420px] max-w-[calc(100%-32px)]
+  bg-white rounded-xl shadow-2xl
+  flex flex-col overflow-hidden
+  animate-slide-in-right"
+                    >
+
+
+                        <div className="px-5 py-4 border-b border-gray-100">
+
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h2 className="text-[16px] font-semibold text-gray-800">
+                                            Bed Status
+                                        </h2>
+
+                                       <button
+    type="button"
+    onClick={() => {
+        setSelectedStatus(selectedBed?.currentStatus || "VACANT");
+        setShowBedDetails(false);
+        setShowBedConfirm(true);
+    }}
+    className="text-gray-400 hover:text-blue-600 cursor-pointer"
+>
+    <img src={Edit} alt="Edit" className="w-4 h-4"/>
+</button>
+                                    </div>
+
+                                    <p className="text-[11px] text-blue-600 mt-1">
+                                        Room {selectedRoom?.roomName || "N/A"}
+                                        <span className="mx-2">|</span>
+                                        {selectedBed?.bedName || "N/A"}
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={handleCloseBedDetails}
+                                    className="text-gray-400 text-xl cursor-pointer"
+                                >
+                                    ×
+                                </button>
+                            </div>
+
+
+                            <div className="flex items-center justify-between
+          bg-gray-50 rounded-lg p-3 mt-3">
+
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full bg-blue-100
+  flex items-center justify-center text-blue-600
+  text-[12px] font-semibold">
+                                        {customerDetails?.initials || "NA"}
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[12px] font-semibold text-gray-800 text-left" >
+                                            {customerDetails?.fullName || "Tenant Details"}
+                                        </p>
+
+                                        <p className="text-[10px] text-gray-500 mt-1">
+                                            {customerDetails?.mobile || "Mobile number unavailable"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <span className={`text-[10px] text-white px-3 py-1 rounded
+            ${customerDetails?.currentStatus === "CHECK_IN"
+                                        ? "bg-green-600"
+                                        : "bg-gray-500"
+                                    }`}>
+                                    {customerDetails?.currentStatus || "AVAILABLE"}
+                                </span>
+
+                            </div>
+                        </div>
+
+
+                        <div className="flex border-b border-gray-200">
+
+                            <button
+                                onClick={() => setActiveBedTab("overview")}
+                                className={`w-1/2 py-4 text-[12px] border-b-2
+            ${activeBedTab === "overview"
+                                        ? "border-blue-600 text-blue-600"
+                                        : "border-transparent text-gray-500"
+                                    }`}
+                            >
+                                Overview
+                            </button>
+
+                            <button
+                                onClick={() => setActiveBedTab("activity")}
+                                className={`w-1/2 py-4 text-[12px] border-b-2
+            ${activeBedTab === "activity"
+                                        ? "border-blue-600 text-blue-600"
+                                        : "border-transparent text-gray-500"
+                                    }`}
+                            >
+                                Activity
+                            </button>
+
+                        </div>
+
+
+                        <div className="flex-1 overflow-y-auto px-5 py-4">
+
+                            {activeBedTab === "activity" && (
+                                <>
+                                    <div className="flex justify-between items-center mb-6">
+
+                                        <p className="text-[10px] font-semibold text-gray-500">
+                                            ACTIVITY HISTORY
+                                        </p>
+
+                                        {/* Date Filter Dropdown */}
+                                        <select
+                                            value={bedDateFilter}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+
+                                                setBedDateFilter(value);
+                                                setDateRange(null);
+
+                                                if (value !== "CUSTOM" && selectedBed?.bedId) {
+                                                    fetchBedDetails(selectedBed.bedId, value);
+                                                }
+                                            }}
+                                        >
+                                            {dateFilters.map((filter) => (
+                                                <option key={filter.key} value={filter.key}>
+                                                    {filter.value}
+                                                </option>
+                                            ))}
+                                        </select>
+
+
+                                        {bedDateFilter === "CUSTOM" && (
+                                            <RangePicker
+                                                value={dateRange}
+                                                format="DD-MM-YYYY"
+                                                placeholder={["Start Date", "End Date"]}
+                                                className="w-full"
+                                                disabledDate={(current) =>
+                                                    current && current > dayjs().endOf("day")
+                                                }
+
+                                                onChange={(dates) => {
+                                                    setDateRange(dates);
+
+                                                    if (dates?.[0] && dates?.[1] && selectedBed?.bedId) {
+                                                        // Selected date range data
+                                                        fetchBedDetails(
+                                                            selectedBed.bedId,
+                                                            "CUSTOM",
+                                                            dates[0].startOf("day").format("DD-MM-YYYY"),
+                                                            dates[1].endOf("day").format("DD-MM-YYYY")
+                                                        );
+                                                    } else if (!dates && selectedBed?.bedId) {
+                                                        // Clear date - load previous/default data
+                                                        setBedDateFilter("THIS_MONTH");
+
+                                                        fetchBedDetails(
+                                                            selectedBed.bedId,
+                                                            "THIS_MONTH"
+                                                        );
+                                                    }
+                                                }}
+
+                                            />
+                                        )}
+
+                                    </div>
+
+
+                                    <div className="space-y-0">
+
+                                        {bedDetailsLoading ? (
+                                            <p className="text-center text-[12px] text-gray-400 py-8">
+                                                Loading activities...
+                                            </p>
+                                        ) : bedActivity?.length > 0 ? (
+
+                                            bedActivity.map((activity, index) => (
+
+                                                <div key={activity.activityId || index} className="flex gap-4">
+
+
+                                                    <div className="flex flex-col items-center">
+
+                                                        <div className="w-[34px] h-[34px] rounded-full
+            bg-[#EEF3FF] flex items-center justify-center shrink-0">
+
+                                                            <img
+                                                                src={Message}
+                                                                alt="message"
+                                                                className="w-6 h-6"
+                                                            />
+
+                                                        </div>
+
+                                                        {index !== bedActivity.length - 1 && (
+                                                            <div className="w-px flex-1 min-h-[55px] bg-gray-200" />
+                                                        )}
+
+                                                    </div>
+
+                                                    {/* Activity Details */}
+                                                    <div className="pb-7 flex-1 text-left">
+
+                                                        <h3 className="text-[12px] font-medium text-gray-800">
+                                                            {activity.description || "-"}
+                                                        </h3>
+
+                                                        <p className="text-[10px] text-gray-700 mt-2">
+                                                            {activity.activityType || "-"}
+                                                        </p>
+
+                                                        <p className="text-[9px] text-gray-400 mt-2">
+                                                            {activity.activityDate || "-"}
+                                                            <span className="mx-2">•</span>
+                                                            {activity.activityTime || "-"}
+                                                        </p>
+
+                                                        <p className="text-[9px] text-gray-400 mt-1">
+                                                            Updated by {activity.userName || "-"}
+                                                            <span className="mx-2">•</span>
+                                                            {activity.platform || "-"}
+                                                        </p>
+
+                                                    </div>
+
+                                                </div>
+
+                                            ))
+
+                                        ) : (
+
+                                            <p className="text-center text-[12px] text-gray-400 py-8">
+                                                No activities found
+                                            </p>
+
+                                        )}
+
+                                    </div>
+                                </>
+                            )}
+
+                            {activeBedTab === "overview" && (
+                                <div className="space-y-4">
+
+                                    <h3 className="text-[12px] font-semibold text-gray-600">
+                                        BED INFORMATION
+                                    </h3>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-[10px] text-gray-400">Floor Name</p>
+                                            <p className="text-[12px] font-medium mt-1">
+                                                {bedInfoDetails?.floorName || "-"}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-[10px] text-gray-400">Room Name</p>
+                                            <p className="text-[12px] font-medium mt-1">
+                                                {selectedRoom?.roomName || "-"}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-[10px] text-gray-400">Bed Name</p>
+                                            <p className="text-[12px] font-medium mt-1">
+                                                {selectedBed?.bedName || "-"}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-[10px] text-gray-400">Current Status</p>
+                                            <p className="text-[12px] font-medium mt-1">
+                                                {selectedBed?.currentStatus || "-"}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] text-gray-400">Rent Amount</p>
+                                            <p className="text-[12px] font-medium mt-1">
+                                                {bedInfoDetails?.rentAmount || "-"}
+                                            </p>
+                                        </div>
+
+
+                                    </div>
+
+                                </div>
+                            )}
+
+                        </div>
+
+                    </div>
+                </div>
+            )}
         </DashboardLayout>
     );
 };
@@ -1113,7 +1501,7 @@ const RoomCard = ({ room, onBedClick }) => {
       "
         >
 
-            {/* Room Header */}
+
             <div
                 className="
           bg-[#DCE9FC]
@@ -1159,7 +1547,7 @@ const RoomCard = ({ room, onBedClick }) => {
                             <BedCard
                                 key={bed?.bedId}
                                 bed={bed}
-                                onClick={() => onBedClick(bed)}
+                                onClick={() => onBedClick(bed, room)}
                             />
                         ))}
 

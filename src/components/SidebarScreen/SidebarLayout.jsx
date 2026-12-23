@@ -59,7 +59,8 @@ useEffect(() => {
       location.pathname.includes("/demo-requests") ||
       location.pathname.includes("/subscription") ||
       location.pathname.includes("/trial-users") ||
-      location.pathname.includes("/transactions")
+      location.pathname.includes("/transactions") ||
+      location.pathname.includes("/revenue-insights")
     ) {
       setOpenSales(true);
     }
@@ -68,7 +69,8 @@ useEffect(() => {
   useEffect(() => {
   if (
     location.pathname.includes("/manage-plans") ||
-    location.pathname.includes("/plan-features")
+    location.pathname.includes("/plan-features") ||
+     location.pathname.includes("/add-plan")
   ) {
     setPlansOpen(true);
   }
@@ -300,12 +302,14 @@ useEffect(() => {
                     // inactiveIcon={Users}
                   />
 
-                  <SidebarItem
-                    title="Transactions"
-                    to={`/transactions/${adminDetails?.roleId}`}
-                    // activeIcon={Billings}
-                    // inactiveIcon={Billings}
-                  />
+                <SidebarItem
+  title="Transactions"
+  to={`/transactions/${adminDetails?.roleId}`}
+  customActivePaths={[
+    "/transactions",
+    "/revenue-insights"
+  ]}
+/>
 
                 </div>
               )}
@@ -335,10 +339,14 @@ useEffect(() => {
   {plansOpen && (
     <div className="ml-8 mt-1 space-y-1">
 
-      <SidebarItem
-        title="Manage Plans"
-        to={`/manage-plans/${adminDetails?.roleId}`}
-      />
+     <SidebarItem
+  title="Manage Plans"
+  to={`/manage-plans/${adminDetails?.roleId}`}
+  customActivePaths={[
+    "/manage-plans",
+    "/add-plan"
+  ]}
+/>
 
       <SidebarItem
         title="Plan Features"
@@ -357,8 +365,16 @@ useEffect(() => {
 
                <SidebarItem title="Stay Info" to={`/stayinfo/${adminDetails?.roleId}`} activeIcon={Billings}
               inactiveIcon={Billings} />
-               <SidebarItem title="Product Update" to={`/product-update/${adminDetails?.roleId}`} activeIcon={Billings}
-              inactiveIcon={Billings} />
+               <SidebarItem
+  title="Product Update"
+  to={`/product-update/${adminDetails?.roleId}`}
+  activeIcon={Billings}
+  inactiveIcon={Billings}
+  customActivePaths={[
+    "/product-update",
+    "/product-update-create"
+  ]}
+/>
 
             {/* <SidebarItem title="Monthly Recurring" count="0" to={`/Recurring-Bill/${adminDetails?.roleId}`} /> */}
 
@@ -488,8 +504,19 @@ useEffect(() => {
               inactiveIcon={Dashbord} /> */}
 
 
-            <SidebarItem title="IAM-Admin User" count={dashboardData?.agentCount || 0} to={`/iam-admin-user/${adminDetails?.roleId}`} activeIcon={Admin}
-              inactiveIcon={Admin} />
+            {/* <SidebarItem title="IAM-Admin User" count={dashboardData?.agentCount || 0} to={`/iam-admin-user/${adminDetails?.roleId}`} activeIcon={Admin}
+              inactiveIcon={Admin} /> */}
+              <SidebarItem
+  title="IAM-Admin User"
+  count={dashboardData?.agentCount || 0}
+  to={`/iam-admin-user/${adminDetails?.roleId}`}
+  activeIcon={Admin}
+  inactiveIcon={Admin}
+  customActivePaths={[
+    "/iam-admin-user",
+    "/iam-user"
+  ]}
+/>
 
             <SidebarItem title="roles" count="0" to={`/roles/${adminDetails?.roleId}`} activeIcon={Roles}
               inactiveIcon={Roles} />

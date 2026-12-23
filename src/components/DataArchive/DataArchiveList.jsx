@@ -113,7 +113,7 @@ const DataArchive = () => {
         type={modalType}
 
       />
-      <div className="p-5 bg-[#F8F9FB] min-h-screen">
+      <div className="p-5  min-h-screen">
 
         {/* Header */}
         <div className="flex items-center justify-between mb-4">

@@ -341,7 +341,7 @@ const ProductUpdate = () => {
         show={showSuccess}
         message={message}
         type={modalType} />
-      <div className="min-h-screen bg-[#F8F9FB] px-5 py-5">
+      <div className="min-h-screen  px-5 py-5">
 
        
         <div className="flex items-center justify-between mb-5">

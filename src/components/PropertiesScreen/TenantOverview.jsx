@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout from "../SidebarScreen/SidebarLayout";
+import Arrow from "../../assets/arrow-right.png";
 import {
   FiArrowLeft,
   FiPhone,
@@ -21,6 +22,7 @@ import { DatePicker } from "antd";
 import dayjs from "dayjs";
 import Share from "../../assets/share.png";
 import { useKyc } from "../../Context/KYCContext";
+import MesgImg from "../../assets/message-2.png"
 
 // const invoices = [
 //   {
@@ -75,7 +77,7 @@ const getStatusColor = (status) => {
 const TenantOverview = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getTenantById, deleteInvoice, updateInvoiceRedemption, deleteInvoiceRedemption, updateAdvanceAmount,updateJoiningDate,verifyTenantMobile,getJoiningDateImpact,deleteReceiptUrl,deleteInvoiceUrl  } = useHostel();
+  const { getTenantById, deleteInvoice, updateInvoiceRedemption, deleteInvoiceRedemption, updateAdvanceAmount,updateJoiningDate,verifyTenantMobile,getJoiningDateImpact,deleteReceiptUrl,deleteInvoiceUrl,getTenantActivities  } = useHostel();
   const { getKYCList, approveKYC } = useKyc();
   const { deleteTransaction } = useSubscription();
   const [showMenu, setShowMenu] = useState(false);
@@ -89,16 +91,23 @@ const [selectedTenant, setSelectedTenant] = useState(null);
 const [approveLoading, setApproveLoading] = useState(false);
 const [impactBills, setImpactBills] = useState([]);
 const [impactLoading, setImpactLoading] = useState(false);
-  // const tenantData = location.state?.tenantData;
+const [showAllActivities, setShowAllActivities] = useState(false);
   const [showDeleteInvoiceUrlModal, setShowDeleteInvoiceUrlModal] =
   useState(false);
-const [deleteInvoiceUrlLoading, setDeleteInvoiceUrlLoading] =
-  useState(false);
+const [deleteInvoiceUrlLoading, setDeleteInvoiceUrlLoading] = useState(false);
+
+const [hasMoreActivities, setHasMoreActivities] = useState(true);
+const [activityPage, setActivityPage] = useState(1);
+const [activityTotalPages, setActivityTotalPages] = useState(0);
+const [activityLoading, setActivityLoading] = useState(false);
+const [activitySize, setActivitySize] = useState(10);
+
+const [showActivityPagination, setShowActivityPagination] = useState(false);
+
   const hostelData = location.state?.hostelData;
   const { customerId } = useParams();
 
-  //  const { canRead, canWrite, canUpdate, canDelete } =
-  //     usePermission("Tenants");
+  
   const {
     canRead: canReadTenant,
     canWrite: canWriteTenant,
@@ -210,6 +219,12 @@ const handleContinue = async () => {
   const [showDeleteUrlModal, setShowDeleteUrlModal] = useState(false);
 const [selectedTransaction, setSelectedTransaction] = useState(null);
 const [deleteUrlLoading, setDeleteUrlLoading] = useState(false);
+const [customerActivities,setCustomerActivities] = useState([])
+
+
+
+
+
   console.log("selectedRedemption", selectedRedemption)
   const fetchTenant = async () => {
     const res = await getTenantById(customerId);
@@ -219,12 +234,65 @@ const [deleteUrlLoading, setDeleteUrlLoading] = useState(false);
       setInvoices(res?.data?.invoices)
       setTransactions(res?.data?.transactions || []);
       setSourceInvoice(res?.data?.invoiceRedemptions || [])
+      setCustomerActivities(res?.data?.customerActivities || [])
     }
   };
   useEffect(() => {
     fetchTenant();
   }, [customerId]);
+const handleLoadMoreActivities = async (
+  page = 1,
+  size = activitySize
+) => {
+  if (activityLoading || !customerId) return;
 
+  try {
+    setActivityLoading(true);
+
+    const res = await getTenantActivities(customerId, page, size);
+
+    if (res?.success) {
+      const responseData = res.data;
+
+      setCustomerActivities(responseData?.activities || []);
+      setActivityTotalItems(responseData?.totalItems || 0);
+      setActivityTotalPages(responseData?.totalPages || 0);
+      setActivityPage(responseData?.currentPage || page);
+    }
+  } catch (error) {
+    console.error("Activity API Error:", error);
+  } finally {
+    setActivityLoading(false);
+  }
+};
+
+const fetchActivities = async (page = 1, size = activitySize) => {
+  if (!customerId || activityLoading) return;
+
+  try {
+    setActivityLoading(true);
+
+    const res = await getTenantActivities(customerId, page, size);
+
+    if (res?.success) {
+      const responseData = res.data;
+
+      setCustomerActivities(responseData?.activities || []);
+      setActivityTotalItems(responseData?.totalItems || 0);
+      setActivityTotalPages(responseData?.totalPages || 0);
+      setActivityPage(responseData?.currentPage ?? page);
+    }
+  } catch (error) {
+    console.error("Activity API Error:", error);
+  } finally {
+    setActivityLoading(false);
+  }
+};
+
+const handleMoreClick = () => {
+  setShowActivityPagination(true);
+  fetchActivities(1, activitySize);
+};
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -412,6 +480,48 @@ const handleDeleteInvoiceUrl = async () => {
     setShowSuccess(false);
   }, 1500);
 };
+const extraActivities = [
+  {
+    id: 1,
+    user: "annaselvam K",
+    description: "Added walk-in tenant jfkjfkjkf",
+    action: "CREATE",
+    platform: "android",
+    date: "06/11/2026, 10:56:06 AM",
+  },
+  {
+    id: 2,
+    user: "annaselvam K",
+    description: "Cancelled booking for ckjcjkic",
+    action: "CANCEL",
+    platform: "android",
+    date: "30/10/2026, 03:19:51 PM",
+  },
+  {
+    id: 3,
+    user: "annaselvam K",
+    description: "Created a booking for ckjcjkic",
+    action: "BOOKING",
+    platform: "android",
+    date: "28/10/2026, 11:20:30 AM",
+  },
+  {
+    id: 4,
+    user: "Admin",
+    description: "Updated tenant details",
+    action: "UPDATE",
+    platform: "web",
+    date: "25/10/2026, 09:15:20 AM",
+  },
+  {
+    id: 5,
+    user: "Admin",
+    description: "Tenant payment received",
+    action: "PAYMENT",
+    platform: "web",
+    date: "22/10/2026, 02:30:10 PM",
+  },
+];
   // const handleDelete = async (transactionId) => {
   //   const res = await deleteTransaction(transactionId);
 
@@ -486,6 +596,9 @@ const handleDeleteInvoiceUrl = async () => {
       setAmountError(res?.message || "Unable to delete invoice");
     }
   };
+  const [activityTotalItems, setActivityTotalItems] = useState(0);
+
+
 
   const handleUpdateInvoiceRedemption = async () => {
     if (!editAmount) {
@@ -1010,7 +1123,7 @@ const handleApproveKYC = async (customerId) => {
                 border-b-2
                 ${activeTab === "invoice"
                   ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent text-[#9CA3AF]"
+                  : "border-transparent text-[#9CA3AF] cursor-pointer"
                 }
               `}
             >
@@ -1028,7 +1141,7 @@ const handleApproveKYC = async (customerId) => {
                 border-b-2
                 ${activeTab === "transaction"
                   ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent text-[#9CA3AF]"
+                  : "border-transparent text-[#9CA3AF] cursor-pointer"
                 }
               `}
             >
@@ -1045,7 +1158,7 @@ const handleApproveKYC = async (customerId) => {
                 border-b-2
                 ${activeTab === "redemption"
                   ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent text-[#9CA3AF]"
+                  : "border-transparent text-[#9CA3AF] cursor-pointer"
                 }
               `}
             >
@@ -1058,12 +1171,25 @@ const handleApproveKYC = async (customerId) => {
     py-4 text-sm font-medium border-b-2
     ${activeTab === "deduction"
                   ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent text-[#9CA3AF]"
+                  : "border-transparent text-[#9CA3AF] cursor-pointer"
                 }
   `}
             >
               Deductions
             </button>
+
+            <button
+  onClick={() => setActiveTab("Activity")}
+  className={`
+    py-4 text-sm font-medium border-b-2
+    ${activeTab === "Activity"
+      ? "border-[#2563EB] text-[#2563EB]"
+      : "border-transparent text-[#9CA3AF]"
+    }
+  `}
+>
+  Activity
+</button>
           </div>
         </div>
 
@@ -1183,19 +1309,9 @@ const handleApproveKYC = async (customerId) => {
                                   Invoice Receipt
                                 </button>
                               )}
+                              
 
-                              {/* <button
-                                className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 cursor-pointer"
-                                onClick={() => {
-                                  setSelectedInvoice(item);
-                                  setShowDeleteModal(true);
-                                  setDeletePhone("");
-                                  setAmountError("");
-                                  setOpenInvoiceMenu(null);
-                                }}
-                              >
-                                Delete
-                              </button> */}
+                             
                               <button
                                 disabled={!canDeleteInvoice}
                                 onClick={() => {
@@ -1635,6 +1751,182 @@ const handleApproveKYC = async (customerId) => {
             />
           )
         }
+
+ 
+
+
+{activeTab === "Activity" && (
+  <div className="bg-white px-6 py-5 text-left flex flex-col h-[350px]">
+
+    
+    <div
+      className="
+        flex-1 min-h-0 overflow-y-auto pr-3
+        [&::-webkit-scrollbar]:w-[6px]
+        [&::-webkit-scrollbar-thumb]:bg-[#CBD5E1]
+        [&::-webkit-scrollbar-thumb]:rounded-full
+      "
+    >
+      {customerActivities?.length > 0 ? (
+        <>
+          
+          {customerActivities.map((activity, index) => (
+            <div
+              key={activity.activityId || index}
+              className="relative flex gap-3"
+            >
+
+             
+              <div className="flex flex-col items-center">
+                <div className="w-[50px] h-[50px] shrink-0 rounded-full bg-[#EEF3FF] border border-[#D7E3FF] flex items-center justify-center z-10">
+                  <img
+                    src={MesgImg}
+                    alt="message"
+                    className="w-5 h-5"
+                  />
+                </div>
+
+                {index !== customerActivities.length - 1 && (
+                  <div className="w-[2px] flex-1 min-h-[130px] bg-[#E1E5EC]" />
+                )}
+              </div>
+
+              
+              <div className="flex-1 min-w-0 pb-6 text-left">
+
+                <h3 className="text-[14px] font-semibold text-[#263244]">
+                  {activity.source || "--"}
+                </h3>
+
+                <p className="text-[14px] text-[#586579] mt-2">
+                  {activity.description || "--"}
+                </p>
+
+                
+                <div className="flex items-center gap-3 mt-4 flex-wrap">
+
+                  <span className="px-3 py-1 rounded-full bg-[#EEF4FF] text-[#2563EB] text-[12px] font-medium">
+                    {activity.activityType || "--"}
+                  </span>
+
+                  <span className="px-3 py-1 rounded-full bg-[#F3F4F6] text-[#596579] text-[12px] font-medium">
+                    {activity.tenantPlatform || "--"}
+                  </span>
+
+                </div>
+
+              
+                <p className="text-[12px] text-[#9AA5B5] mt-4">
+                  Added at {activity.createdAtDate || "--"},{" "}
+                  {activity.createdAtTime || ""}
+                </p>
+
+              </div>
+            </div>
+          ))}
+
+         
+          {!showActivityPagination && (
+            <div className="flex justify-center py-5">
+              <button
+                type="button"
+                onClick={handleMoreClick}
+                disabled={activityLoading}
+                className="px-6 py-2 rounded-lg border border-blue-500 text-blue-600 text-sm font-medium hover:bg-blue-50 disabled:opacity-50"
+              >
+                {activityLoading ? "Loading..." : "More"}
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="text-center text-gray-400 py-8">
+          No activities found
+        </p>
+      )}
+    </div>
+
+   
+    {showActivityPagination && (
+      <div className="shrink-0 bg-white border-t border-gray-200 flex justify-between items-center px-4 py-3 text-sm">
+
+       
+        <span className="text-black">
+          Total Record Count :{" "}
+          <span className="text-blue-600">
+            {customerActivities.length}
+          </span>
+        </span>
+
+       
+        <div className="flex items-center gap-4">
+
+         
+          <select
+            value={activitySize}
+            onChange={(e) => {
+              const size = Number(e.target.value);
+              setActivitySize(size);
+              fetchActivities(1, size);
+            }}
+            disabled={activityLoading}
+            className="border border-gray-300 rounded px-2 py-1 outline-none"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+          </select>
+
+          
+          <button
+            type="button"
+            disabled={activityPage <= 1 || activityLoading}
+            onClick={() => fetchActivities(activityPage - 1)}
+            className="disabled:opacity-30"
+          >
+            <img
+              src={Arrow}
+              alt="Previous"
+              className="w-4 h-4"
+            />
+          </button>
+
+          
+          <span className="border border-gray-400 px-3 py-1 rounded">
+            {activityPage}
+          </span>
+
+         
+          <span>
+            of {activityTotalPages}
+          </span>
+
+          
+          <button
+            type="button"
+            disabled={
+              activityPage >= activityTotalPages || activityLoading
+            }
+            onClick={() => fetchActivities(activityPage + 1)}
+            className="disabled:opacity-30"
+          >
+            <img
+              src={Arrow}
+              alt="Next"
+              className="w-4 h-4 rotate-180"
+            />
+          </button>
+
+        </div>
+      </div>
+    )}
+
+  </div>
+)}
+
+
+
 
         {/* {deleteItem && (
           <div
@@ -2305,11 +2597,7 @@ const handleApproveKYC = async (customerId) => {
           />
         </div>
 
-        {/* {error && (
-          <p className="text-red-500 text-sm mt-2 text-left">
-            {error}
-          </p>
-        )} */}
+        
         {error && (
                 <ErrorMessage
                   message={error}
@@ -2328,7 +2616,7 @@ const handleApproveKYC = async (customerId) => {
         </div>
       </div>
 
-      {/* Footer */}
+    
       <div className="border-t border-gray-300 px-8 py-5 flex justify-end gap-4">
 
         <button
@@ -2364,7 +2652,7 @@ const handleApproveKYC = async (customerId) => {
       onClick={(e) => e.stopPropagation()}
       className="bg-white rounded-2xl w-[500px] overflow-hidden shadow-2xl"
     >
-      {/* Header */}
+    
       <div className="px-8 py-6 border-b">
         <h2 className="text-[20px] font-semibold text-left">
           Do you wanna approve KYC for this Tenant?
@@ -2375,7 +2663,7 @@ const handleApproveKYC = async (customerId) => {
         </p>
       </div>
 
-      {/* Body */}
+      
       <div className="p-8">
         <div className="bg-[#F8F9FD] rounded-2xl p-5 flex items-center gap-4">
 
@@ -2408,7 +2696,7 @@ const handleApproveKYC = async (customerId) => {
         </div>
       </div>
 
-      {/* Footer */}
+      
       <div className="border-t px-8 py-5 flex justify-end gap-4">
 
         <button
@@ -2418,18 +2706,7 @@ const handleApproveKYC = async (customerId) => {
           Cancel
         </button>
 
-        {/* <button
-          onClick={() => handleApproveKYC(customerId)}
-          disabled={approveLoading}
-          className={`px-8 py-3 rounded-xl text-white cursor-pointer ${
-            approveLoading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-[#2952F3] hover:bg-[#1f46e5]"
-          }`}
-        >
-          <img src={Share} className="w-4 h-4"/>
-          {approveLoading ? "Approving..." : "Confirm"}
-        </button> */}
+        
         <button
   onClick={() => handleApproveKYC(customerId)}
   disabled={approveLoading}
